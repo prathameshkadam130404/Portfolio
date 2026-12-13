@@ -1,0 +1,284 @@
+---
+/**
+ * MLOps journey: the engine, cut away (docs/3D-JOURNEYS.md section 15). Opened from the contents page.
+ * profile.json has no stage list for this project, so every card's "what it does" line is taken from
+ * its summary and metrics; the "what you are looking at" line maps the picture to the component.
+ */
+import { Font } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import '../../styles/journey.css';
+
+const p = profile.projects.find((x) => x.id === 'mlops')!;
+const metric = (label: string) => p.metrics.find((m) => m.label === label)!.value;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const STAGES = [
+  {
+    label: 'Readings',
+    sub: 'NASA C-MAPSS',
+    desc: 'The system predicts turbofan remaining useful life on NASA C-MAPSS.',
+    see: 'The engine is the data source, drawn cut away. Its recorder tears off a strip of chart paper, one stretch of sensor readings: follow it into the intake.',
+  },
+  {
+    label: 'Contract',
+    sub: 'Pandera',
+    desc: 'Pandera data contracts gate the DVC pipeline.',
+    see: 'The brass ring in front of the splitter is the contract. A reading that fits passes into the core; one out of range is turned out through the bypass into the bin and never reaches training.',
+  },
+  {
+    label: 'Version',
+    sub: 'DVC',
+    desc: 'What passes the contract enters the DVC pipeline.',
+    see: 'Between the compressor rows a press clips a version tag on the strip, so whatever is trained later can be traced back to this data.',
+  },
+  {
+    label: 'Features',
+    sub: 'one shared class',
+    desc: 'One shared feature class serves both training and inference, to eliminate train–serve skew.',
+    see: 'One die cuts the strip into a feature card. Its serving copy (teal) leaves through the bleed port, as bleed air leaves to serve the aircraft: one cut, so the two cannot come out different.',
+  },
+  {
+    label: 'Train',
+    sub: 'XGBoost · MLflow',
+    desc: `MLflow tracks every run with config hashing. R² ${metric('R²')}.`,
+    see: 'The burner flames are drawn as trees, the boosted ensemble, and the gauge they become is the model. The ledger on the casing is MLflow, each run stamped with its config hash. The number of trees is a drawing, not a result.',
+  },
+  {
+    label: 'Serve and watch',
+    sub: 'Docker',
+    desc: 'The model is served in Docker. Drift is checked in three layers: KS, Wasserstein and concept.',
+    see: 'The box on the casing is the service; the gauge mounted on it reads the serving copy. The three probes in the exhaust are the drift detectors. As the data drifts the engine is drawn worn: the turbine tints and the blade tips erode.',
+  },
+];
+const RETRAIN = {
+  over: {
+    label: 'Retrain',
+    sub: metric('retraining'),
+    desc: `Past the threshold, retraining is triggered: ${metric('retraining')}. ${metric('tests')} tests guard it.`,
+    see: 'The probes fire and the line runs up the hollow shaft, through 64 lamps that are the test suite, back to the burners to train on fresh readings.',
+  },
+  under: {
+    label: 'Hold',
+    sub: 'below the threshold',
+    desc: 'Below the threshold nothing is triggered: the model keeps serving.',
+    see: 'The probes stay quiet and the line up the shaft stays in pencil. Drag the drift control past the threshold to see a retrain.',
+  },
+};
+const railLabels = [...STAGES.map((s) => s.label.replace(' and watch', '')), 'Retrain'];
+
+/** Comic name tags on the objects (section 12.3): a name and one short line, never a sentence. */
+const TAGS = [
+  { id: 'turbofan', name: 'Turbofan', sub: 'NASA C-MAPSS' },
+  { id: 'readings', name: 'Sensor readings', sub: 'one stretch of record' },
+  { id: 'contract', name: 'Data contract', sub: 'Pandera' },
+  { id: 'rejected', name: 'Rejected', sub: 'out of range' },
+  { id: 'version', name: 'Versioned pipeline', sub: 'DVC' },
+  { id: 'features', name: 'Feature class', sub: 'one for training and serving' },
+  { id: 'noskew', name: 'No skew', sub: 'the serving copy' },
+  { id: 'xgboost', name: 'Boosted trees', sub: 'XGBoost' },
+  { id: 'model', name: 'Model', sub: 'remaining useful life' },
+  { id: 'ledger', name: 'Run log', sub: 'MLflow, config hash' },
+  { id: 'serving', name: 'Serving', sub: 'Docker' },
+  { id: 'drift', name: 'Drift detectors', sub: 'KS · Wasserstein · concept' },
+  { id: 'retrain', name: 'Retrain', sub: 'CI-triggered' },
+  { id: 'hold', name: 'Hold', sub: 'no drift alarm' },
+  { id: 'tests', name: 'Tests', sub: metric('tests') },
+  // the numbered key on the exploded view at the close: one number per step, as on the rail
+  ...railLabels.map((label, i) => ({ id: `key${i + 1}`, name: pad(i + 1), sub: label })),
+];
+const interactive = p.interactive!.replace(/^Drift slider: as/, 'As');
+---
+
+<Base title={`${p.title}: an engine, cut away · Prathamesh Kadam`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
+  <Font slot="head" cssVariable="--font-mlops" preload={[{ style: 'normal' }]} />
+  <Font slot="head" cssVariable="--font-mlops-mono" preload />
+  <section class="jr opening mlops" aria-labelledby="mlops-title">
+    <p class="kicker">Project 02 <span aria-hidden="true">/</span> {p.year}</p>
+    <h1 id="mlops-title">{p.title}</h1>
+    <p class="summary">{p.summary}</p>
+    <p class="how">
+      The engine below is drawn cut away, and a strip of its own sensor record runs through it. Follow the strip from the
+      engine to a served model, then decide how far the data drifts.
+    </p>
+  </section>
+
+  <section class="jr journey mlops" data-journey aria-label={`${p.title}: the pipeline, step by step`}>
+    <div class="stage">
+      <div class="view">
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="tags" data-tags aria-hidden="true">
+          {
+            TAGS.map((t) => (
+              <div class="tag" data-tag={t.id}>
+                <i class="tag-dot" />
+                <i class="tag-line" />
+                <span class="tag-box">
+                  <b>{t.name}</b>
+                  {t.sub && <small>{t.sub}</small>}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="Pipeline steps">
+        <ol role="list">
+          {
+            railLabels.map((label, i) => (
+              <li>
+                <button type="button" data-rail={i}>
+                  <span class="rail-n">{pad(i + 1)}</span>
+                  <span class="rail-label" data-rail-label={i === 6 ? 'retrain' : undefined}>
+                    {label}
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <ol class="cards" role="list" aria-live="polite">
+        {
+          STAGES.map((s, i) => (
+            <li class="card" data-card={i}>
+              <p class="card-step">{pad(i + 1)} of 07</p>
+              <h2 class="card-title">
+                {s.label}
+                <span class="card-sub"> {s.sub}</span>
+              </h2>
+              <p class="card-desc">{s.desc}</p>
+              <p class="card-see">{s.see}</p>
+              {i === 5 && (
+                <div class="control">
+                  <label class="control-label" for="mlops-drift-6">
+                    How far has the data drifted?
+                  </label>
+                  <input type="range" id="mlops-drift-6" min="0" max="100" value="75" data-drift />
+                  <div class="control-scale" aria-hidden="true">
+                    <span>none</span>
+                    <span>far</span>
+                  </div>
+                  <p class="control-status" data-status="under">
+                    <span class="print-only">Below the threshold: </span>The detectors stay quiet and serving continues.
+                  </p>
+                  <p class="control-status is-alarm" data-status="over">
+                    <span class="print-only">Past the threshold: </span>The detectors fire. {interactive}
+                  </p>
+                </div>
+              )}
+            </li>
+          ))
+        }
+        {
+          (['over', 'under'] as const).map((v) => (
+            <li class="card" data-card="6" data-variant={v}>
+              <p class="card-step">
+                07 of 07<span class="print-only"> ({v === 'over' ? 'past the threshold' : 'below the threshold'})</span>
+              </p>
+              <h2 class="card-title">
+                {RETRAIN[v].label}
+                <span class="card-sub"> {RETRAIN[v].sub}</span>
+              </h2>
+              <p class="card-desc">{RETRAIN[v].desc}</p>
+              <p class="card-see">{RETRAIN[v].see}</p>
+              <div class="control">
+                <label class="control-label" for={`mlops-drift-7-${v}`}>
+                  How far has the data drifted?
+                </label>
+                <input type="range" id={`mlops-drift-7-${v}`} min="0" max="100" value="75" data-drift />
+                <div class="control-scale" aria-hidden="true">
+                  <span>none</span>
+                  <span>far</span>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="jr closing mlops" aria-labelledby="mlops-results">
+    <h2 id="mlops-results">What it measured</h2>
+    <dl class="metrics">
+      {
+        p.metrics.map((m) => (
+          <div>
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="note">
+      Illustration: the engine's anatomy, the number of trees, the needle's reading, the wear and the drift control are
+      drawings, not results. The threshold carries no number because the project states none.
+    </p>
+    <p class="stack">{p.stack.join(' · ')}</p>
+    <p><a href={p.repo} rel="noopener noreferrer">The code, on GitHub</a></p>
+  </section>
+</Base>
+
+<style>
+  .mlops {
+    --accent: #e08a2a;
+    --accent-soft: #f0b46a;
+    --done: #e9a04f;
+  }
+  /* the world is a light drawing board: leaders in ink, the rail on a dark label like the cards */
+  .mlops :global(.tag-dot) {
+    background: #1c1a22;
+    box-shadow: 0 0 0 2px #efe7d6;
+  }
+  .mlops :global(.tag-line) {
+    background: #1c1a22;
+    box-shadow: none;
+  }
+  .mlops :global(.tag-bracket) {
+    border-color: #1c1a22;
+  }
+  .mlops :global(.rail) {
+    padding: 0.6rem 0.75rem;
+    background: color-mix(in srgb, var(--void) 90%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chalk) 22%, transparent);
+  }
+</style>
+
+<script>
+  import { mountJourney } from '../../lab/journey/page';
+  import { createJourney, stillAt, THRESHOLD } from '../../lab/mlops/journey';
+
+  const section = document.querySelector<HTMLElement>('[data-journey]');
+  if (section) {
+    const sliders = [...section.querySelectorAll<HTMLInputElement>('input[data-drift]')];
+    const statuses = [...section.querySelectorAll<HTMLElement>('[data-status]')];
+    const retrainLabel = section.querySelector<HTMLElement>('[data-rail-label="retrain"]');
+    let drift = Number(sliders[0]?.value ?? 75) / 100;
+    const band = () => (drift >= THRESHOLD ? 'over' : 'under');
+
+    const page = mountJourney({
+      section,
+      name: 'mlops',
+      stillAt,
+      printStage: 6, // the retrain, past the threshold: the whole loop in one still
+      lastCard: 6,
+      variant: band,
+      onShow: () => {
+        for (const s of statuses) s.classList.toggle('is-chosen', s.dataset.status === band());
+        if (retrainLabel) retrainLabel.textContent = band() === 'over' ? 'Retrain' : 'Hold';
+      },
+      create: ({ canvas, tags, onStage }) => createJourney({ canvas, drift, tags, onState: (st) => onStage(st.stage) }),
+    });
+    for (const s of sliders) {
+      s.addEventListener('input', async () => {
+        drift = Number(s.value) / 100;
+        for (const o of sliders) if (o !== s) o.value = s.value;
+        (await page.ready)?.setDrift(drift);
+        page.refresh();
+      });
+    }
+  }
+</script>

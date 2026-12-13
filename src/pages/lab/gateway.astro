@@ -1,0 +1,317 @@
+---
+/**
+ * ML Inference Gateway journey: the night machine (docs/3D-JOURNEYS.md sections 19.6 and 19.7).
+ * Opened from the contents page. Every card's "what it does" line comes from the project's summary, metrics and
+ * interactive note in profile.json; the "what you are looking at" line maps the machine to the system.
+ */
+import { Font } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import '../../styles/journey.css';
+
+const p = profile.projects.find((x) => x.id === 'gateway')!;
+const metric = (label: string) => p.metrics.find((m) => m.label === label)!.value;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const LOADS = [
+  { name: 'Quiet', status: 'Few requests: the 15 ms timer sends each batch before its sixteen cups fill.' },
+  { name: 'Rising', status: 'More requests: the cups fill to sixteen before the timer runs out, so the batches absorb the load.' },
+  {
+    name: 'At the limit',
+    status: 'The token tube runs dry and the Signal flag goes up: the rate limiter steps in and refuses the overflow.',
+  },
+  { name: 'Easing', status: 'Tokens drip back into the tube; the batches fill more slowly and the refused chute falls quiet.' },
+];
+
+const STAGES = [
+  {
+    label: 'The drop',
+    sub: 'one ball per request',
+    desc: 'A high-concurrency gateway between I/O-bound REST traffic and compute-bound models.',
+    see: 'Every request drops in as a frosted ball with an amber core, its light the only light it carries. The lever on the funnel sets how many arrive: pick the load.',
+  },
+  {
+    label: 'The token wheel',
+    sub: 'rate limiting',
+    desc: 'In front of everything sits Redis token-bucket rate limiting.',
+    see: 'Mint tokens drip into the glass tube. The star wheel turns one tooth for each token and lets one ball through. When the tube runs dry the Signal flag goes up and the ball takes the side chute: refused.',
+  },
+  {
+    label: 'The ledger drum',
+    sub: 'idempotency',
+    desc: `Idempotency is backed by PostgreSQL: ${metric('guarantee')}.`,
+    see: 'Each ball has its key etched round its middle. The pinned drum and its comb read the key; a key already answered is sent to the shelf for its stored magenta answer, so the work is never run twice.',
+  },
+  {
+    label: 'The waiting harp',
+    sub: 'virtual threads',
+    desc: 'Requests are carried by Java 21 virtual threads.',
+    see: 'Each wire of the harp is a thread, lit in its own colour; light climbs the ones at work. A ball that has to wait hangs on the harp half-lit, parked; a lifter brings it back. The walls between the lanes are the bulkhead: one lane filling up cannot crowd the others.',
+  },
+  {
+    label: 'Sixteen cups',
+    sub: 'adaptive micro-batching',
+    desc: 'Single requests are batched adaptively: 16 requests or 15 ms.',
+    see: 'The wheel has sixteen cups. On the tray beside it a Bone ball zigzags from end to end, the 15 ms timer. The batch goes when the cups are full or the tray runs out, whichever comes first.',
+  },
+  {
+    label: 'The glass orrery',
+    sub: 'gRPC to the model',
+    desc: 'Each batch is dispatched over gRPC to a Python ONNX server.',
+    see: 'The violet tube carries the batch into the orrery. The lamp at its heart is the model: each ball goes round it and comes back magenta, answered.',
+  },
+  {
+    label: 'The trip lever',
+    sub: 'circuit breaker',
+    desc: `Resilience: ${metric('resilience')}.`,
+    see: 'Cracked balls fill the bucket until the lever trips: the pin drops into the gate and the Signal flag goes up. A Bone trial ball tries the gate; when it gets through, the lever resets and answers flow again.',
+  },
+  {
+    label: 'The counting rack',
+    sub: 'observability',
+    desc: `Observability: ${metric('observability')}.`,
+    see: 'Every answer drops through the pegs into a bin. The rack keeps your own run: each ball the machine finished while you watched, and in the last bin, in Signal, each one it refused.',
+  },
+];
+const railLabels = ['Drop', 'Tokens', 'Ledger', 'Harp', 'Cups', 'Orrery', 'Lever', 'Rack'];
+
+/** Comic name tags on the machine: a name and one short line, never a sentence. */
+const TAGS = [
+  { id: 'requests', name: 'Requests', sub: 'one ball each' },
+  ...LOADS.map((l, i) => ({ id: `load${i}`, name: `Load: ${l.name.toLowerCase()}`, sub: 'the lever' })),
+  { id: 'bucket', name: 'Token bucket', sub: 'Redis' },
+  { id: 'refused', name: 'Refused', sub: 'no token left' },
+  { id: 'key', name: 'Idempotency key', sub: 'PostgreSQL' },
+  { id: 'once', name: 'Answered once', sub: 'per key' },
+  { id: 'threads', name: 'Virtual threads', sub: 'parked while they wait' },
+  { id: 'lanes', name: 'Bulkhead', sub: 'lanes kept apart' },
+  { id: 'batch', name: '16 requests', sub: 'one batch' },
+  { id: 'timer', name: '15 ms', sub: 'or the timer' },
+  { id: 'grpc', name: 'gRPC', sub: 'to the model server' },
+  { id: 'onnx', name: 'ONNX Runtime', sub: 'Python' },
+  { id: 'breaker', name: 'Circuit breaker', sub: 'trips on failures' },
+  { id: 'trial', name: 'Trial ball', sub: 'tries the gate' },
+  { id: 'metrics', name: 'Prometheus', sub: 'via Micrometer' },
+  { id: 'lastbin', name: 'Refused', sub: 'counted too' },
+  { id: 'whole', name: 'The gateway', sub: 'Java 21 · Spring Boot 3' },
+];
+---
+
+<Base title={`${p.title}: a night machine · Prathamesh Kadam`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
+  <Font slot="head" cssVariable="--font-gateway" preload />
+  <Font slot="head" cssVariable="--font-gateway-text" preload />
+  <section class="jr opening gateway" aria-labelledby="gateway-title">
+    <p class="kicker">Project 04 <span aria-hidden="true">/</span> {p.year}</p>
+    <h1 id="gateway-title">{p.title}</h1>
+    <p class="summary">{p.summary}</p>
+    <p class="how">
+      Below, a machine works at night round a lamp. Follow one request from the funnel to the counting rack, and set the
+      load on the lever.
+    </p>
+  </section>
+
+  <section class="jr journey gateway" data-journey aria-label={`${p.title}: one request, step by step`}>
+    <div class="stage">
+      <div class="view">
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="tags" data-tags aria-hidden="true">
+          {
+            TAGS.map((t) => (
+              <div class="tag" data-tag={t.id}>
+                <i class="tag-dot" />
+                <i class="tag-line" />
+                <span class="tag-box">
+                  <b>{t.name}</b>
+                  {t.sub && <small>{t.sub}</small>}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="One request, step by step">
+        <ol role="list">
+          {
+            railLabels.map((label, i) => (
+              <li>
+                <button type="button" data-rail={i}>
+                  <span class="rail-n">{pad(i + 1)}</span>
+                  <span class="rail-label">{label}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <ol class="cards" role="list" aria-live="polite">
+        {
+          STAGES.map((s, i) => (
+            <li class="card" data-card={i}>
+              <p class="card-step">{pad(i + 1)} of 08</p>
+              <h2 class="card-title">
+                {s.label}
+                <span class="card-sub"> {s.sub}</span>
+              </h2>
+              <p class="card-desc">{s.desc}</p>
+              <p class="card-see">{s.see}</p>
+              {i === 0 && (
+                <fieldset class="control" data-loads>
+                  <legend>How much load?</legend>
+                  <div class="control-options">
+                    {LOADS.map((l, k) => (
+                      <label data-load={k}>
+                        <input type="radio" name="gateway-load" value={k} checked={k === 1} />
+                        <span>{l.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {LOADS.map((l, k) => (
+                    <p class="control-status" data-status={k}>
+                      <span class="print-only">{l.name}: </span>
+                      {l.status}
+                    </p>
+                  ))}
+                </fieldset>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="jr closing gateway" aria-labelledby="gateway-results">
+    <h2 id="gateway-results">What it measured</h2>
+    <dl class="metrics">
+      {
+        p.metrics.map((m) => (
+          <div>
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="note">
+      Illustration: the machine is a drawing of the gateway, not a measurement of it. The batch rule (16 requests or 15
+      ms) is the project's own; the ball counts, the token counts, the breaker's trip and the timings are drawn. The rack
+      counts the balls of your own visit; in the Print Edition it shows an example.
+    </p>
+    <p class="stack">{p.stack.join(' · ')}</p>
+    <p><a href={p.repo} rel="noopener noreferrer">The code, on GitHub</a></p>
+  </section>
+</Base>
+
+<style>
+  /* night: Lamp-black ground, Bone type; the ball colours only where a ball's state is meant */
+  .gateway {
+    --void: #07080a;
+    --chalk: #ece6d9;
+    --accent: #ffb547;
+    --accent-soft: #ffe2a8;
+    --done: #a29e93;
+    --amber: #ffb547;
+    --mint: #4fe3c1;
+    --magenta: #ff4fa3;
+    --signal: #ff5147;
+    --rim: #6fa8dc;
+  }
+  .gateway :global(.tag-dot) {
+    background: #fff3d6;
+    box-shadow: 0 0 0 2px #07080a;
+  }
+  .gateway :global(.tag-line) {
+    background: #fff3d6;
+    box-shadow: 0 1px 0 #07080a;
+  }
+  /* the tag boxes are Bone cards, offset-printed: a Mint plate under every one, the state colour where it has one */
+  .gateway :global(.tag-box) {
+    background: #ece6d9;
+    color: #12141a;
+    border-color: #07080a;
+    box-shadow: 3px 3px 0 var(--mint);
+  }
+  .gateway :global(.tag-box small) {
+    color: #3a404c;
+  }
+  .gateway :global(.tag[data-tag='refused'] .tag-box),
+  .gateway :global(.tag[data-tag='lastbin'] .tag-box),
+  .gateway :global(.tag[data-tag='breaker'] .tag-box),
+  .gateway :global(.tag[data-tag='load2'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--signal);
+  }
+  .gateway :global(.tag[data-tag='once'] .tag-box),
+  .gateway :global(.tag[data-tag='onnx'] .tag-box),
+  .gateway :global(.tag[data-tag='metrics'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--magenta);
+  }
+  .gateway :global(.tag[data-tag='requests'] .tag-box),
+  .gateway :global(.tag[data-tag='batch'] .tag-box),
+  .gateway :global(.tag[data-tag='load1'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--amber);
+  }
+  .gateway :global(.tag[data-tag='load0'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--rim);
+  }
+  /* the chosen load is ringed in its colour-script light */
+  .gateway :global(.control-options input:checked + span) {
+    border-color: var(--load);
+    color: var(--chalk);
+  }
+  .gateway :global(.control-options label[data-load='0']) {
+    --load: var(--rim);
+  }
+  .gateway :global(.control-options label[data-load='1']) {
+    --load: var(--amber);
+  }
+  .gateway :global(.control-options label[data-load='2']) {
+    --load: var(--signal);
+  }
+  .gateway :global(.control-options label[data-load='3']) {
+    --load: var(--mint);
+  }
+  .gateway :global(.rail) {
+    padding: 0.6rem 0.75rem;
+    background: color-mix(in srgb, var(--void) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chalk) 16%, transparent);
+  }
+  .gateway.closing .note {
+    color: color-mix(in srgb, var(--chalk) 72%, transparent);
+    border-left-color: var(--amber);
+  }
+</style>
+
+<script>
+  import { mountJourney } from '../../lab/journey/page';
+  import { createJourney, stillAt, type Load } from '../../lab/gateway/journey';
+
+  const section = document.querySelector<HTMLElement>('[data-journey]');
+  if (section) {
+    const radios = [...section.querySelectorAll<HTMLInputElement>('input[name="gateway-load"]')];
+    const statuses = [...section.querySelectorAll<HTMLElement>('[data-status]')];
+    let load = Number(radios.find((r) => r.checked)?.value ?? 1) as Load;
+
+    const page = mountJourney({
+      section,
+      name: 'gateway',
+      stillAt,
+      printStage: 8, // the closing: the whole machine round its lamp
+      lastCard: 7,
+      onShow: () => {
+        for (const s of statuses) s.classList.toggle('is-chosen', Number(s.dataset.status) === load);
+      },
+      create: ({ canvas, tags, onStage }) => createJourney({ canvas, load, tags, onState: (st) => onStage(st.stage) }),
+    });
+    for (const r of radios) {
+      r.addEventListener('change', async () => {
+        if (!r.checked) return;
+        load = Number(r.value) as Load;
+        for (const s of statuses) s.classList.toggle('is-chosen', Number(s.dataset.status) === load);
+        (await page.ready)?.setLoad(load);
+        page.refresh();
+      });
+    }
+  }
+</script>

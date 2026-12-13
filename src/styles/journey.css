@@ -1,0 +1,637 @@
+/* Journey pages (docs/3D-JOURNEYS.md sections 11.6, 12 and 13): the dark shell shared by every project.
+   Scoped under .jr so nothing leaks into the paper pages. */
+.jr {
+  --void: #0b0a0f;
+  --chalk: #e8e0ca;
+  --accent: #e0a033;
+  --accent-soft: #ecc77a;
+  --done: #e9b65a;
+  background: var(--void);
+  color: var(--chalk);
+  /* set here, not inherited from body, so a world's --font-body takes effect */
+  font-family: var(--font-body);
+}
+
+/* Each world letters itself (docs §19.1). The three roles: display (titles), label (tags, rail,
+   kickers), body (cards and summaries). The page loads the faces with <Font slot="head">. */
+/* The norm bar ‖ (U+2016) is in none of the web faces; take it from an installed math face
+   (Cambria Math on Windows, STIX Two Math on macOS) rather than whatever the system picks.
+   local() sources are not downloads, so font-src 'self' is untouched. */
+@font-face {
+  font-family: 'Chart Symbols';
+  src: local('Cambria Math'), local('STIX Two Math'), local('STIXTwoMath-Regular');
+  unicode-range: U+2016;
+}
+.jr.acr {
+  --font-display: var(--font-acr);
+  --font-label: var(--font-acr);
+  --font-body: var(--font-acr-text);
+}
+/* a typewriter is already evenly spaced: caps need little extra tracking */
+.jr.acr :is(.kicker, .card-step, .card-sub, .rail, .control legend, .control-options, .metrics dt, .stack, .tag-box b, .tag-box small) {
+  letter-spacing: 0.02em;
+}
+.jr.mlops {
+  --font-display: var(--font-mlops);
+  --font-label: var(--font-mlops-mono);
+  --font-body: var(--font-mlops);
+}
+.jr.governor {
+  --font-display: var(--font-gov-cond);
+  --font-label: var(--font-gov);
+  --font-body: var(--font-gov);
+}
+.jr.paper {
+  /* Greek (rho) comes from GFS Didot: Old Standard TT on Google Fonts has none. GFS Didot is
+     limited to the Greek range, so listing it first sends only Greek letters to it; the same
+     holds for the norm bar face. */
+  --font-display: var(--font-paper-greek), 'Chart Symbols', var(--font-paper);
+  --font-label: var(--font-display);
+  --font-body: var(--font-display);
+}
+/* engraved chart titles are cut in the regular roman: contrast, not weight */
+.jr.paper h1,
+.jr.paper.closing h2 {
+  font-weight: 400;
+}
+.jr.studio {
+  --font-display: var(--font-studio);
+  --font-label: var(--font-studio);
+  --font-body: var(--font-studio-text);
+}
+.jr.gateway {
+  --font-display: var(--font-gateway);
+  --font-label: var(--font-gateway-text);
+  --font-body: var(--font-gateway-text);
+}
+/* a display serif at one weight: size and contrast carry the hierarchy, tracking stays tight */
+.jr.gateway :is(h1, .card-title, .closing h2) {
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+/* Lettering (docs §19.2): Spider-Verse print plates and Arcane painted light, each made in its
+   world's own craft. Only display type (titles, figures) and tag heads carry it; reading text and
+   labels stay plain. Every fill keeps at least 7:1 against its ground.
+   --reg: resting offset of the two colour plates, nearly in register and never over 2px
+   --plate-1 / --plate-2: the plate inks; --lit: the card-title ink;
+   --paint: the large-title fill, one painted band set per line (1lh). */
+.jr {
+  --reg: 0px;
+  --plate-1: transparent;
+  --plate-2: transparent;
+}
+.jr.acr {
+  /* comic print: cyan and magenta plates, a Ben-Day tint on the shade side of each line */
+  --reg: min(0.035em, 2px);
+  --plate-1: #38c3e6;
+  --plate-2: #e6458c;
+  --lit: #efe6cc;
+  --paint: linear-gradient(#efe6cc 0 56%, transparent 56%) 0 0 / 100% 1lh repeat-y,
+    radial-gradient(circle, #d9a548 34%, transparent 38%) 0 0 / 0.12em 0.12em, #efe6cc;
+}
+.jr.mlops {
+  /* airbrushed gas path, cold intake to hot core; pencil-layout blue and cut red plates */
+  --reg: min(0.03em, 2px);
+  --plate-1: #7f9cc9;
+  --plate-2: #d6453a;
+  --lit: #e3f1fb;
+  --paint: linear-gradient(#e3f1fb 0%, #bfe0f5 38%, #f6c48a 72%, #f0a04c 100%) 0 0 / 100% 1lh repeat-y;
+}
+.jr.governor {
+  /* mezzotint: light burnished out of the plate; one ghost pull in plate tone, no lamp colour */
+  --reg: min(0.035em, 2px);
+  --plate-2: #5e6b66;
+  --lit: #ece3cc;
+  --paint: radial-gradient(130% 150% at 28% 0%, #f1e9d4 0%, #d8d0bc 48%, #9aa29b 100%) 0 0 / 100% 1lh repeat-y;
+}
+.jr.paper {
+  /* engraved ink; the hand-coloured washes (land buff, shoal blue) fall loosely off the line */
+  --reg: min(0.06em, 2px);
+  --plate-1: #d9c084;
+  --plate-2: #a9cbd6;
+  --lit: #1f1c19;
+  --paint: #1f1c19;
+}
+.jr.studio {
+  /* painted in the shader's three bands (lit, first shade, second shade), cyan and magenta plates */
+  --reg: min(0.04em, 2px);
+  --plate-1: #38c3e6;
+  --plate-2: #e6458c;
+  --lit: #ffe7b3;
+  --paint: linear-gradient(174deg, #ffe7b3 0 50%, #f6c56b 50% 64%, #e9a83f 64% 100%) 0 0 / 100% 1lh repeat-y;
+}
+.jr.gateway {
+  /* the lamp's light painted in hard bands, Lamp to Amber to Ember (one hue family, no blend
+     across hues); the token Mint and the answered Magenta as the two plates, never over 2px */
+  --reg: min(0.03em, 2px);
+  --plate-1: #4fe3c1;
+  --plate-2: #ff4fa3;
+  --lit: #fff3d6;
+  --paint: linear-gradient(176deg, #fff8ea 0 44%, #ffe2a8 44% 60%, #ffb547 60% 82%, #f08a2c 82% 100%) 0 0 / 100% 1lh
+    repeat-y;
+}
+/* Print Edition: flat Bone, the plates in register */
+html:not(.motion) .jr.gateway {
+  --reg: 0px;
+  --paint: #ece6d9;
+  --lit: #ece6d9;
+}
+/* large display type: painted fill, the plates as drop shadows beneath it */
+:is(.jr h1, .jr.closing h2, .jr .metrics dd) {
+  filter: drop-shadow(calc(var(--reg) * -1) 0 0 var(--plate-1))
+    drop-shadow(var(--reg) calc(var(--reg) * 0.6) 0 var(--plate-2));
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  :is(.jr h1, .jr.closing h2, .jr .metrics dd) {
+    background: var(--paint, currentColor);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  :is(.jr h1, .jr.closing h2, .jr .metrics dd)::selection {
+    -webkit-text-fill-color: var(--void);
+    background: var(--chalk);
+  }
+}
+/* card titles are smaller and carry a subtitle: flat lit ink, plates as text shadows, subtitle clean */
+.jr .card-title {
+  color: var(--lit, var(--chalk));
+  text-shadow: calc(var(--reg) * -1) 0 0 var(--plate-1), var(--reg) calc(var(--reg) * 0.6) 0 var(--plate-2);
+}
+.jr .card-title .card-sub {
+  text-shadow: none;
+}
+/* drawn on twos: a card's title and a tag's head come into register in three drawings (12 fps) */
+@keyframes jr-register {
+  from {
+    text-shadow: calc(var(--reg) * -5) 0 0 var(--plate-1), calc(var(--reg) * 5) calc(var(--reg) * 3) 0 var(--plate-2);
+  }
+}
+@keyframes jr-register-tag {
+  from {
+    text-shadow: -0.12em 0 0 var(--plate-1), 0.12em 0.07em 0 var(--plate-2);
+  }
+  to {
+    text-shadow: 0 0 0 var(--plate-1), 0 0 0 var(--plate-2);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.motion .jr .card.is-current .card-title {
+    animation: jr-register 0.25s steps(3, end) both;
+  }
+  html.motion .jr .tag.is-on .tag-box b {
+    animation: jr-register-tag 0.25s steps(3, end) 0.14s both;
+  }
+}
+@media (forced-colors: active) {
+  :is(.jr h1, .jr .card-title, .jr.closing h2, .jr .metrics dd) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    filter: none;
+    text-shadow: none;
+  }
+}
+.jr.opening {
+  padding: calc(var(--pad) * 3) var(--pad) calc(var(--pad) * 2);
+}
+/* one column for every child, measured in the section's reading face (a registered length
+   resolves 64ch once, here, instead of in each child's own, much larger, title face) */
+@property --col {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.jr.opening,
+.jr.closing {
+  --col: var(--measure);
+}
+.jr.opening > *,
+.jr.closing > * {
+  max-width: var(--col);
+  margin-inline: auto;
+}
+.jr .kicker,
+.jr .card-step,
+.jr .card-sub,
+.jr .rail,
+.jr .control legend,
+.jr .control-options,
+.jr .control-scale,
+.jr .metrics dt,
+.jr .stack {
+  font-family: var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.jr .kicker {
+  font-size: var(--step--1);
+  color: color-mix(in srgb, var(--chalk) 65%, transparent);
+}
+.jr h1 {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1;
+  margin-block: 0.4rem 1rem;
+}
+.jr .summary {
+  font-size: var(--step-0);
+  line-height: 1.55;
+}
+.jr .how {
+  margin-top: 1.2rem;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--accent);
+  color: color-mix(in srgb, var(--chalk) 80%, transparent);
+}
+
+.jr.journey {
+  position: relative;
+  height: var(--journey-h, 1400svh);
+}
+.jr .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.jr .view {
+  position: absolute;
+  inset: 0;
+}
+.jr canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* comic name tags: lettering on the glass in front of the art (section 12.1) */
+.jr .tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.jr .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  --bx: 0px;
+  --by: 0px;
+  --len: 0px;
+  --ang: 0rad;
+}
+.jr .tag-dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #efe4c4;
+  box-shadow: 0 0 0 2px #040306;
+}
+.jr .tag-line {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: var(--len);
+  height: 2px;
+  background: #efe4c4;
+  box-shadow: 0 1px 0 #040306;
+  transform-origin: 0 50%;
+  transform: rotate(var(--ang));
+}
+.jr .tag-bracket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--span, 0px);
+  height: 11px;
+  border: 2px solid #efe4c4;
+  border-top: 0;
+  transform-origin: 50% 0;
+  transform: translate(-50%, 0) rotate(var(--span-ang, 0rad));
+}
+.jr .tag-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(calc(var(--bx) - 50%), calc(var(--by) - 50%));
+  padding: 0.32em 0.62em 0.3em;
+  background: #efe4c4;
+  color: #1c1915;
+  border: 2px solid #040306;
+  box-shadow: 3px 3px 0 #b8231b;
+  font-family: var(--font-label);
+  line-height: 1.02;
+  white-space: nowrap;
+}
+.jr .tag-box b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.jr .tag-box small {
+  display: block;
+  margin-top: 0.12em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #4a4438;
+}
+/* the leader is drawn first, then the box is lettered in: on twos */
+.jr .tag > * {
+  opacity: 0;
+  transition: opacity 0.12s steps(2);
+}
+.jr .tag.is-on > * {
+  opacity: 1;
+}
+.jr .tag.is-on .tag-box {
+  transition-delay: 0.14s;
+}
+
+/* the stage rail: also a table of contents */
+.jr .rail {
+  position: absolute;
+  right: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.78rem;
+}
+.jr .rail ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+.jr .rail button {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  color: color-mix(in srgb, var(--chalk) 38%, transparent);
+}
+.jr .rail button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.jr .rail button.is-done {
+  color: var(--done);
+}
+.jr .rail button.is-current {
+  color: var(--chalk);
+}
+.jr .rail button.is-current .rail-n {
+  border-bottom: 2px solid var(--accent);
+}
+
+.jr .cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jr .card {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--pad) + 3.6rem);
+  width: min(34ch, 42vw);
+  padding: 0.9rem 1rem 1rem;
+  background: color-mix(in srgb, var(--void) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--chalk) 22%, transparent);
+  display: none;
+}
+.jr .card.is-current {
+  display: block;
+}
+.jr .card p,
+.jr .card h2 {
+  margin: 0;
+}
+.jr .card-step {
+  font-size: 0.74rem;
+  color: color-mix(in srgb, var(--chalk) 60%, transparent);
+}
+.jr .card-title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.1;
+  margin-top: 0.2rem !important;
+}
+.jr .card-sub {
+  font-size: 0.74rem;
+  color: color-mix(in srgb, var(--chalk) 60%, transparent);
+}
+.jr .card-desc {
+  margin-top: 0.5rem !important;
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+.jr .card-see {
+  margin-top: 0.6rem !important;
+  padding-top: 0.55rem;
+  border-top: 1px dashed color-mix(in srgb, var(--chalk) 25%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--accent-soft);
+}
+
+/* the one control a project has (a choice or a slider) */
+.jr .control {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.jr .control legend,
+.jr .control-label {
+  display: block;
+  font-family: var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  padding: 0;
+  color: color-mix(in srgb, var(--chalk) 70%, transparent);
+}
+.jr .control-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+}
+.jr .control-options label {
+  position: relative;
+}
+.jr .control-options input {
+  position: absolute;
+  opacity: 0;
+}
+.jr .control-options span {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--chalk) 30%, transparent);
+  cursor: pointer;
+}
+.jr .control-options input:checked + span {
+  border: 2px solid #e2433f;
+  color: #f2d9cf;
+  transform: rotate(-3deg);
+}
+.jr .control-options input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.jr .control input[type='range'] {
+  width: 100%;
+  margin: 0.5rem 0 0.1rem;
+  accent-color: var(--accent);
+}
+.jr .control input[type='range']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.jr .control-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  color: color-mix(in srgb, var(--chalk) 55%, transparent);
+}
+.jr .control-status {
+  margin-top: 0.5rem !important;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  display: none;
+}
+.jr .control-status.is-chosen {
+  display: block;
+}
+.jr .control-status.is-alarm {
+  color: #f08a7e;
+}
+.jr .print-only {
+  display: none;
+}
+
+.jr.closing {
+  padding: calc(var(--pad) * 2.5) var(--pad) calc(var(--pad) * 3);
+}
+.jr.closing h2 {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+}
+.jr .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-block: 1.2rem;
+}
+.jr .metrics dt {
+  font-size: 0.74rem;
+  color: color-mix(in srgb, var(--chalk) 60%, transparent);
+}
+.jr .metrics dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+}
+.jr .note {
+  color: #f08a7e;
+  border-left: 2px solid #e2433f;
+  padding-left: 0.8rem;
+}
+.jr .stack {
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--chalk) 60%, transparent);
+}
+.jr.closing a {
+  color: var(--accent-soft);
+}
+
+@media (max-width: 640px) {
+  .jr .rail {
+    top: calc(var(--pad) + 6.4rem);
+    right: auto;
+    left: var(--pad);
+    transform: none;
+  }
+  .jr .rail ol {
+    grid-auto-flow: column;
+    gap: 0.6rem;
+  }
+  .jr .rail-label {
+    display: none;
+  }
+  .jr .card {
+    top: auto;
+    bottom: var(--pad);
+    right: var(--pad);
+    width: auto;
+    padding: 0.7rem 0.8rem 0.8rem;
+  }
+  .jr .card-desc {
+    font-size: 0.84rem;
+  }
+  .jr .card-see {
+    font-size: 0.8rem;
+  }
+  /* on a phone the tags in the picture name the objects, so the card keeps to the project */
+  html.motion .jr .card-see {
+    display: none;
+  }
+  .jr .tag-box b {
+    font-size: 0.82rem;
+  }
+  .jr .tag-box small {
+    font-size: 0.62rem;
+  }
+}
+
+/* Print Edition / reduced motion: one still, then every card in reading order */
+html:not(.motion) .jr.journey {
+  height: auto;
+}
+html:not(.motion) .jr .stage {
+  position: relative;
+  height: auto;
+  overflow: visible;
+}
+html:not(.motion) .jr .view {
+  position: relative;
+  height: max(480px, 70svh);
+}
+html:not(.motion) .jr .tag > * {
+  transition: none;
+}
+html:not(.motion) .jr .rail {
+  display: none;
+}
+html:not(.motion) .jr .cards {
+  display: grid;
+  gap: 1rem;
+  padding: var(--pad);
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+html:not(.motion) .jr .card {
+  position: static;
+  display: block;
+  width: auto;
+}
+html:not(.motion) .jr .control-options,
+html:not(.motion) .jr .control input[type='range'],
+html:not(.motion) .jr .control-scale {
+  display: none;
+}
+html:not(.motion) .jr .control-status {
+  display: block;
+}
+html:not(.motion) .jr .print-only {
+  display: inline;
+}

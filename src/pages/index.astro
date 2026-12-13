@@ -1,0 +1,29 @@
+---
+import { Font } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import Contents from '../components/Contents.astro';
+import BackMatter from '../components/BackMatter.astro';
+import profile from '../data/profile.json';
+
+const { person } = profile;
+---
+
+<Base
+  title={`${person.shortName}: ${person.role}`}
+  description="Prathamesh Kadam, AI and data science engineer in Pune, India. Agentic RAG systems, production MLOps, and quantum machine learning research, each shipped with its measurements."
+>
+  <!-- each issue on the contents page is lettered in its own world's face (docs 19.1); none is preloaded -->
+  <Font slot="head" cssVariable="--font-acr" />
+  <Font slot="head" cssVariable="--font-mlops" />
+  <Font slot="head" cssVariable="--font-gov-cond" />
+  <Font slot="head" cssVariable="--font-gateway" />
+  <Font slot="head" cssVariable="--font-studio" />
+  <Font slot="head" cssVariable="--font-studio-text" />
+  <Font slot="head" cssVariable="--font-paper" />
+  <Font slot="head" cssVariable="--font-paper-greek" />
+
+  <Cover />
+  <Contents />
+  <BackMatter />
+</Base>

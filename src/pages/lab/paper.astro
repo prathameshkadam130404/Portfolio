@@ -1,0 +1,320 @@
+---
+/**
+ * The paper's journey: a survey of the exponent map (docs/3D-JOURNEYS.md section 17). Opened from the research section.
+ * Every card's "what it does" line is the manuscript's own statement, as profile.json keeps it (research,
+ * rho-map: facts, quantum); the "what you are looking at" line maps the picture to it. Every number in
+ * the picture comes from the same entry's map rows and tide.
+ */
+import { Font } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import '../../styles/journey.css';
+
+const r = profile.research.find((x) => x.id === 'rho-map')!;
+const pad = (n: number) => String(n).padStart(2, '0');
+const f = r.facts!;
+const t = r.tide!;
+const metric = (label: string) => r.metrics!.find((m) => m.label === label)!.value;
+const word = { P: 'proved', S: 'a sketch', O: 'open' } as Record<string, string>;
+const DEFAULT = 'd5';
+
+const STAGES = [
+  {
+    label: 'The question',
+    sub: 'depth is cost',
+    desc: f.question,
+    see: 'The map of tasks is drawn as a sea chart, cut as a block. Depth is the cost, in powers of ρ: the deeper, the costlier. A survey launch sounds it reach by reach; what it has surveyed is engraved in ink, the rest is still pencil. Degree 2 it crosses without a sounding: there the lower end is open.',
+  },
+  {
+    label: 'The planted family',
+    sub: 'the hard instances',
+    desc: f.planted,
+    see: "Through degree 3 the launch's traverse is that walk: beacons 1 to 4, along R₁, H and R₂, from c to b. The inset draws the matrix with the walk ringed.",
+  },
+  {
+    label: 'The floor',
+    sub: 'the lower bound',
+    desc: f.floor,
+    see: 'The lead runs out to depth 3 and finds no bottom above it. On this chart a bar marks that: a lower bound. Nothing on these instances does better than about ρ³.',
+  },
+  {
+    label: 'The ceiling',
+    sub: 'the upper bound',
+    desc: f.ceiling,
+    see: 'One beacon on, the lead finds the bottom at 3: an estimator that costs about ρ³. Floor and ceiling meet, and the bed under degree 3 is engraved solid.',
+  },
+  {
+    label: 'Every degree',
+    sub: `${metric('every fixed degree k ≥ 3')}`,
+    desc: f.degrees,
+    see: 'Along the section every task stands in a column of its own, and no line joins them: each result holds only on its own precision window. The bars sit at 3; the beds under k = 6 to 11 step down toward 4.',
+  },
+  {
+    label: 'The window',
+    sub: `PD inverse, κ = ${t.kappa}`,
+    desc: f.pd,
+    see: `The tide board in the channel reads the precision ε. Only while the water stands between ${t.window[0]} and ${t.window[1]} is the channel charted at 3. Above that it is only bracketed, ${t.above.bracket} up to ${t.above.to}; below, ${t.below.bracket}. From ε = ${t.trivialFrom} the flats dry out: exponent 0.`,
+  },
+  {
+    label: 'The far coast',
+    sub: 'the quantum side',
+    desc: r.quantum!.read,
+    see: `Kept apart, on a sheet of its own and in magenta: a degree-3 upper bound of exponent ${r.quantum!.exponent}, under an assumed exact block-encoding. Its caution is printed on the sheet.`,
+  },
+];
+const railLabels = ['Question', 'Planted', 'Floor', 'Ceiling', 'Degrees', 'Window', 'Quantum'];
+
+/** Comic name tags on the objects: a name and one short line, never a sentence. */
+const TAGS = [
+  { id: 'rho', name: 'Depth = cost', sub: 'in powers of ρ' },
+  { id: 'launch', name: 'The survey', sub: 'ink behind, pencil ahead' },
+  { id: 'd2', name: 'Degree 2', sub: 'lower end open' },
+  { id: 'walk', name: 'c → R₁ → H → R₂ → b', sub: 'the only walk of length 3' },
+  { id: 'inset', name: 'Planted family', sub: 'only the signs hidden' },
+  { id: 'floor', name: 'No bottom above ρ³', sub: 'lower bound' },
+  { id: 'ceiling', name: 'Exponent 3', sub: 'floor meets ceiling' },
+  { id: 'floor3', name: 'Floor 3', sub: 'every fixed degree' },
+  { id: 'ceil', name: 'Ceiling 4 − 2/⌈k/2⌉', sub: 'climbs toward 4' },
+  { id: 'window', name: 'Exponent 3', sub: `only for ε in (${t.window[0]}, ${t.window[1]})` },
+  { id: 'bracketed', name: 'Outside the window', sub: 'only bracketed' },
+  { id: 'quantum', name: `Quantum: exponent ${r.quantum!.exponent}`, sub: 'upper bound only' },
+  { id: 'caution', name: 'Caution', sub: 'a constant near 6.7·10¹⁸' },
+  // the closing: the key to the chart
+  { id: 'kP', name: 'Proved', sub: 'engraved solid' },
+  { id: 'kS', name: 'Sketch', sub: 'dashed, in sepia' },
+  { id: 'kO', name: 'Open', sub: 'left blank' },
+  { id: 'kQ', name: 'Quantum', sub: 'in magenta' },
+];
+const readOf = (m: NonNullable<typeof r.map>[number]) =>
+  `${m.task}: ${m.bracket}. Lower end ${word[m.loStatus]}, upper end ${word[m.hiStatus]}.${m.window ? ` Window: ${m.window}.` : ''} ${m.read}`;
+---
+
+<Base title="A ρ-exponent map: an engraved chart · Prathamesh Kadam" description={r.abstract.split(/(?<=[.?])\s/)[0]} world>
+  <Font slot="head" cssVariable="--font-paper" preload />
+  <Font slot="head" cssVariable="--font-paper-greek" preload />
+  <section class="jr opening paper" aria-labelledby="paper-title">
+    <p class="kicker">Research <span aria-hidden="true">/</span> {r.status}</p>
+    <h1 id="paper-title">{r.title}</h1>
+    <p class="summary">{r.abstract}</p>
+    <p class="how">
+      Below, the paper's map of tasks is drawn as a survey chart. Ride the survey launch from degree 2 to the far coast, and
+      pick a task to read its bracket.
+    </p>
+  </section>
+
+  <section
+    class="jr journey paper"
+    data-journey
+    data-rows={JSON.stringify(r.map)}
+    data-tide={JSON.stringify(t)}
+    data-title={r.title}
+    data-caution={r.quantum!.read}
+    data-caveat={r.caveat}
+    aria-label={`${r.title}: the map, step by step`}
+  >
+    <div class="stage">
+      <div class="view">
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="tags" data-tags aria-hidden="true">
+          {
+            TAGS.map((tg) => (
+              <div class="tag" data-tag={tg.id}>
+                <i class="tag-dot" />
+                <i class="tag-line" />
+                <span class="tag-box">
+                  <b>{tg.name}</b>
+                  {tg.sub && <small>{tg.sub}</small>}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="The map, step by step">
+        <ol role="list">
+          {
+            railLabels.map((label, i) => (
+              <li>
+                <button type="button" data-rail={i}>
+                  <span class="rail-n">{pad(i + 1)}</span>
+                  <span class="rail-label">{label}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <ol class="cards" role="list" aria-live="polite">
+        {
+          STAGES.map((s, i) => (
+            <li class="card" data-card={i}>
+              <p class="card-step">{pad(i + 1)} of 07</p>
+              <h2 class="card-title">
+                {s.label}
+                <span class="card-sub"> {s.sub}</span>
+              </h2>
+              <p class="card-desc">{s.desc}</p>
+              <p class="card-see">{s.see}</p>
+              {i === 4 && (
+                <fieldset class="control" data-rows-control>
+                  <legend>{r.interactive}</legend>
+                  <div class="control-options">
+                    {r.map!.map((m) => (
+                      <label>
+                        <input type="radio" name="paper-row" value={m.id} checked={m.id === DEFAULT} />
+                        <span>{m.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {r.map!.map((m) => (
+                    <p class="control-status" data-status={m.id}>
+                      <span class="print-only">{m.label}. </span>
+                      {readOf(m)}
+                    </p>
+                  ))}
+                </fieldset>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="jr closing paper" aria-labelledby="paper-results">
+    <h2 id="paper-results">What the map says</h2>
+    <dl class="metrics">
+      {
+        r.metrics!.map((m) => (
+          <div>
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="limits">{r.caveat}</p>
+    <p class="note">
+      Illustration: the chart, the launch and the tide board are drawings. The depths, brackets, statuses and precision
+      windows come from the manuscript's exponent-map table; no line joins the columns, because nothing connects their
+      windows. The columns for k = 6 to 11 follow the ceiling 4 − 2/⌈k/2⌉. Chart conventions follow INT 1 (U.S. Chart No. 1);
+      the bar over a sounding is this chart's own mark for a lower bound. {r.sourceNote}
+    </p>
+  </section>
+</Base>
+
+<style>
+  /* day: an engraved chart on laid paper, coloured by hand; ink for type, the washes only where they mean something */
+  .paper {
+    --void: #f3efe4;
+    --chalk: #1f1c19;
+    --accent: #8a6f52;
+    --accent-soft: #5a4632;
+    --done: #8a6f52;
+    --magenta: #9e2f6b;
+    --tidal: #9fb57f;
+  }
+  .paper :global(.tag-dot) {
+    background: #1f1c19;
+    box-shadow: 0 0 0 2px #f3efe4;
+  }
+  .paper :global(.tag-line) {
+    background: #1f1c19;
+    box-shadow: 0 1px 0 #f3efe4;
+  }
+  .paper :global(.tag-box) {
+    background: #f3efe4;
+    color: #1f1c19;
+    border-color: #1f1c19;
+    box-shadow: 3px 3px 0 #8a6f52;
+  }
+  .paper :global(.tag-box small) {
+    color: #5a4632;
+  }
+  .paper :global(.tag[data-tag='quantum'] .tag-box),
+  .paper :global(.tag[data-tag='caution'] .tag-box),
+  .paper :global(.tag[data-tag='kQ'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--magenta);
+  }
+  .paper :global(.tag[data-tag='window'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--tidal);
+  }
+  .paper :global(.tag[data-tag='kO'] .tag-box) {
+    box-shadow: 3px 3px 0 #a39e92;
+  }
+  /* the chosen task is ringed in ink */
+  .paper :global(.control-options input:checked + span) {
+    border-color: var(--chalk);
+    color: var(--chalk);
+    background: color-mix(in srgb, #e6d3a3 55%, transparent);
+  }
+  .paper :global(.control-options input:focus-visible + span) {
+    outline-color: var(--chalk);
+  }
+  .paper :global(.rail) {
+    padding: 0.6rem 0.75rem;
+    background: color-mix(in srgb, var(--void) 90%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chalk) 18%, transparent);
+  }
+  .paper :global(.rail button:focus-visible) {
+    outline-color: var(--chalk);
+  }
+  .paper :global(.card) {
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--chalk) 10%, transparent);
+  }
+  .paper.closing .limits {
+    color: color-mix(in srgb, var(--chalk) 82%, transparent);
+  }
+  .paper.closing .note {
+    color: color-mix(in srgb, var(--chalk) 78%, transparent);
+    border-left-color: var(--magenta);
+  }
+</style>
+
+<script>
+  import { mountJourney } from '../../lab/journey/page';
+  import { createJourney, stillAt } from '../../lab/paper/journey';
+  import type { Row, Tide } from '../../lab/paper/chart';
+
+  const section = document.querySelector<HTMLElement>('[data-journey]');
+  if (section) {
+    const radios = [...section.querySelectorAll<HTMLInputElement>('input[name="paper-row"]')];
+    const statuses = [...section.querySelectorAll<HTMLElement>('[data-status]')];
+    const rows = JSON.parse(section.dataset.rows ?? '[]') as Row[];
+    const tide = JSON.parse(section.dataset.tide ?? '{}') as Tide;
+    let selected = radios.find((r) => r.checked)?.value ?? 'd5';
+
+    const page = mountJourney({
+      section,
+      name: 'paper',
+      stillAt,
+      printStage: 7, // the closing: the whole chart inked, from above
+      lastCard: 6,
+      onShow: () => {
+        for (const s of statuses) s.classList.toggle('is-chosen', s.dataset.status === selected);
+      },
+      create: ({ canvas, tags, onStage }) =>
+        createJourney({
+          canvas,
+          rows,
+          tide,
+          title: section.dataset.title ?? '',
+          caution: section.dataset.caution ?? '',
+          caveat: section.dataset.caveat ?? '',
+          selected,
+          tags,
+          onState: (st) => onStage(st.stage),
+        }),
+    });
+    for (const r of radios) {
+      r.addEventListener('change', async () => {
+        if (!r.checked) return;
+        selected = r.value;
+        (await page.ready)?.setSelected(selected);
+        page.refresh();
+      });
+    }
+  }
+</script>

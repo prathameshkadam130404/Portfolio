@@ -1,0 +1,159 @@
+/* Print & Paint: base layer. Reset, night stock, panels, captions, marks, light drawn as dots. */
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, svg { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+
+html { background: var(--pulp); color: var(--ink); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.62;
+  font-optical-sizing: auto;
+  min-height: 100vh;
+  overflow-x: clip;
+  /* Stock grain: an SVG noise tile, screened faintly over the black so it reads as printed, not as a void */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .31 0 0 0 0 .22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  background-blend-mode: screen;
+}
+
+::selection { background: var(--yellow); color: var(--pulp); }
+
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-color: var(--yellow); }
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute; left: var(--pad); top: -4rem; z-index: 50;
+  background: var(--ink); color: var(--pulp); padding: 0.5rem 0.9rem;
+  font-family: var(--font-label); font-weight: 700;
+}
+.skip:focus { top: 0.75rem; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+.page { width: var(--page); margin-inline: auto; }
+/* a section reached from the masthead lands below it, not under it */
+[id] { scroll-margin-top: 4.5rem; }
+
+/* ---------- Panels: the comic page grid ---------- */
+.panel {
+  position: relative;
+  background: var(--pulp-light);
+}
+/* The inked border sits on its own layer so only the line is roughened, never the text. */
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--rule) solid var(--edge);
+  filter: url(#rough-edge);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ---------- Caption box: metadata in comic grammar ---------- */
+.caption {
+  display: inline-block;
+  /* a bone box with black lettering, as on the worlds' name tags */
+  background: var(--ink);
+  color: var(--pulp);
+  border: 2px solid var(--ink);
+  padding: 0.35em 0.7em 0.3em;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--step--1);
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+}
+
+.label {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--step--1);
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Red pencil: the corrections layer ---------- */
+.margin-note {
+  font-family: var(--font-body);
+  font-style: italic;
+  color: var(--red-pencil);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+.mark {
+  fill: none;
+  stroke: var(--red-pencil);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Misregistration: coloured plates under a key plate ----------
+   On black the plates are light, not ink: they screen (add) instead of multiplying. */
+.plates { position: relative; display: inline-grid; isolation: isolate; }
+.plates > * { grid-area: 1 / 1; }
+.plates .plate {
+  mix-blend-mode: screen;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  user-select: none;
+}
+.plates .plate-c { color: var(--cyan); }
+.plates .plate-m { color: var(--magenta); }
+.plates .plate-y { color: var(--yellow); }
+.plates .plate-k { color: var(--ink); mix-blend-mode: normal; }
+
+/* ---------- Light drawn as dots (docs/DESIGN-BRIEF.md R7) ----------
+   A glowing thing has no blur bloom: a field of halftone dots grows toward it. Two layers make it
+   in CSS alone: a soft radial map times a grid of soft dots, thresholded by contrast() into hard
+   dots that shrink away from the source, then tinted with the light's colour (--glow). The whole
+   field screens onto the black, so it only ever adds light. --dot sets the screen's pitch. */
+.dotglow {
+  position: absolute;
+  pointer-events: none;
+  isolation: isolate;
+  mix-blend-mode: screen;
+  overflow: hidden;
+}
+.dotglow::before,
+.dotglow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.dotglow::before {
+  background:
+    radial-gradient(closest-side, #fff 0%, #777 45%, #000 100%),
+    radial-gradient(circle, #fff 0%, #000 71%) 0 0 / var(--dot, 7px) var(--dot, 7px);
+  background-blend-mode: multiply;
+  filter: contrast(16);
+}
+.dotglow::after {
+  background: var(--glow, var(--yellow));
+  mix-blend-mode: multiply;
+}
+@media (forced-colors: active) {
+  .dotglow { display: none; }
+}
+
+/* ---------- Motion gate ----------
+   Default markup IS the Print Edition: everything registered, drawn and visible.
+   JS adds .motion to <html> only when motion is allowed. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

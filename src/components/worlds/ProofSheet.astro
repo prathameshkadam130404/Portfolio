@@ -1,0 +1,490 @@
+---
+/**
+ * World: The proof sheet (Agentic Corrective RAG).
+ * Medium: clean ink linework plus the editor's red pencil.
+ * Reference slice for every other world: structure, tokens, motion helpers, Print Edition.
+ */
+import profile from '../../data/profile.json';
+
+const p = profile.projects.find((x) => x.id === 'acr')!;
+const flow = p.flow!;
+const defaultMode = 'ambiguous';
+const stageById = Object.fromEntries(flow.stages.map((s) => [s.id, s]));
+
+type Box = { x: number; y: number; w: number; h: number };
+type Layout = { view: string; nodes: Record<string, Box>; edges: Record<string, string>; loopLabel: { x: number; y: number } };
+
+const wide: Layout = {
+  view: '0 0 760 220',
+  nodes: {
+    query: { x: 6, y: 88, w: 72, h: 46 },
+    route: { x: 102, y: 88, w: 82, h: 46 },
+    retrieve: { x: 208, y: 88, w: 120, h: 46 },
+    rerank: { x: 352, y: 88, w: 104, h: 46 },
+    grade: { x: 480, y: 88, w: 86, h: 46 },
+    generate: { x: 642, y: 88, w: 112, h: 46 },
+    web: { x: 470, y: 168, w: 128, h: 44 },
+  },
+  edges: {
+    'query>route': 'M78,111 L102,111',
+    'route>retrieve': 'M184,111 L208,111',
+    'retrieve>rerank': 'M328,111 L352,111',
+    'rerank>grade': 'M456,111 L480,111',
+    'grade>generate': 'M566,111 L642,111',
+    'grade>rewrite': 'M523,88 L523,38 L268,38 L268,88',
+    'grade>web': 'M523,134 L523,168',
+    'web>generate': 'M598,190 L698,190 L698,134',
+  },
+  loopLabel: { x: 395, y: 30 },
+};
+
+const tall: Layout = {
+  view: '0 0 300 470',
+  nodes: {
+    query: { x: 30, y: 6, w: 150, h: 44 },
+    route: { x: 30, y: 72, w: 150, h: 44 },
+    retrieve: { x: 30, y: 138, w: 150, h: 44 },
+    rerank: { x: 30, y: 204, w: 150, h: 44 },
+    grade: { x: 30, y: 270, w: 150, h: 44 },
+    generate: { x: 30, y: 414, w: 150, h: 44 },
+    web: { x: 190, y: 338, w: 104, h: 44 },
+  },
+  edges: {
+    'query>route': 'M105,50 L105,72',
+    'route>retrieve': 'M105,116 L105,138',
+    'retrieve>rerank': 'M105,182 L105,204',
+    'rerank>grade': 'M105,248 L105,270',
+    'grade>generate': 'M105,314 L105,414',
+    'grade>rewrite': 'M30,292 L12,292 L12,160 L30,160',
+    'grade>web': 'M180,292 L242,292 L242,338',
+    'web>generate': 'M242,382 L242,436 L180,436',
+  },
+  loopLabel: { x: 7, y: 226 },
+};
+
+/** Which edges and nodes a mode lights, in drawing order. */
+function trace(path: string[]) {
+  const edges: string[] = [];
+  for (let i = 0; i < path.length - 1; i++) {
+    const key = `${path[i]}>${path[i + 1]}`;
+    if (key === 'rewrite>retrieve') continue; // drawn as part of the loop
+    edges.push(key);
+  }
+  return { edges, nodes: [...new Set(path.filter((n) => n !== 'rewrite'))] };
+}
+const modes = flow.modes.map((m) => ({ ...m, ...trace(m.path) }));
+const active = modes.find((m) => m.id === defaultMode)!;
+const isOnEdge = (k: string) => active.edges.includes(k);
+const isOnNode = (k: string) => active.nodes.includes(k);
+
+const clientData = {
+  modes: modes.map(({ id, edges, nodes, status }) => ({ id, edges, nodes, status })),
+  stages: Object.fromEntries(flow.stages.map((s) => [s.id, s.desc])),
+};
+
+const [hero, ...restMetrics] = p.metrics;
+---
+
+<article class="world proof" id={`project-${p.id}`} aria-labelledby={`title-${p.id}`} data-proof data-client={JSON.stringify(clientData)}>
+  <header class="proof-head">
+    <h3 id={`title-${p.id}`} class="proof-title">{p.title}</h3>
+    <p class="proof-meta">
+      <span class="caption">{p.year}</span>
+      <a class="caption caption-link" href={p.repo} rel="noopener noreferrer">Source on GitHub</a>
+    </p>
+  </header>
+
+  <div class="galley">
+    <p class="summary">{p.summary}</p>
+    <p class="stack label">Built with {p.stack.join(', ')}</p>
+  </div>
+
+  <aside class="margin" aria-label="Editor's note">
+    <svg class="bracket" viewBox="0 0 20 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="mark draw-mark" d="M16,4 C6,6 8,40 7,96 C6,100 2,100 2,100 C2,100 6,101 7,106 C8,160 6,194 16,196" />
+    </svg>
+    <p class="margin-note">{p.note}</p>
+  </aside>
+
+  <dl class="figures">
+    <div class="figure figure-hero">
+      <dt class="label">{hero.label}</dt>
+      <dd class="figure-value">
+        <span>{hero.value}</span>
+        <svg class="circle-mark" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="mark draw-mark" d="M150,8 C110,-2 40,4 14,26 C-6,44 10,76 70,84 C130,92 192,78 194,48 C196,22 160,8 112,10" />
+        </svg>
+      </dd>
+    </div>
+    {restMetrics.map((m) => (
+      <div class="figure">
+        <dt class="label">{m.label}</dt>
+        <dd class="figure-value figure-small">{m.value}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <figure class="trace panel" aria-labelledby={`trace-cap-${p.id}`}>
+    <figcaption id={`trace-cap-${p.id}`} class="trace-head">
+      <span class="trace-title">The corrective loop, traced</span>
+      <span class="trace-hint">Switch the evidence grade to see which path the agent takes.</span>
+    </figcaption>
+
+    <fieldset class="grades">
+      <legend class="label">Evidence grade</legend>
+      {modes.map((m) => (
+        <label class="grade-opt">
+          <input type="radio" name={`grade-${p.id}`} value={m.id} checked={m.id === defaultMode} />
+          <span>{m.label}</span>
+        </label>
+      ))}
+    </fieldset>
+
+    {[{ name: 'wide', l: wide }, { name: 'tall', l: tall }].map(({ name, l }) => (
+      <svg class={`diagram diagram-${name}`} viewBox={l.view} aria-hidden="true" focusable="false" data-diagram>
+        <g class="edges">
+          {Object.entries(l.edges).map(([k, d]) => (
+            <path class:list={['edge', { on: isOnEdge(k), dashed: k.includes('rewrite') || k.includes('web') }]} data-edge={k} d={d} />
+          ))}
+        </g>
+        <text
+          class="loop-label"
+          x={l.loopLabel.x}
+          y={l.loopLabel.y}
+          text-anchor="middle"
+          transform={name === 'tall' ? `rotate(-90 ${l.loopLabel.x} ${l.loopLabel.y})` : undefined}
+        >rewrite query</text>
+        <g class="nodes">
+          {Object.entries(l.nodes).map(([k, b]) => (
+            <g class:list={['node', { on: isOnNode(k) }]} data-node={k}>
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} />
+              <text class="node-label" x={b.x + b.w / 2} y={b.y + (stageById[k].sub ? 20 : 28)} text-anchor="middle">{stageById[k].label}</text>
+              {stageById[k].sub && <text class="node-sub" x={b.x + b.w / 2} y={b.y + 35} text-anchor="middle">{stageById[k].sub}</text>}
+            </g>
+          ))}
+        </g>
+      </svg>
+    ))}
+
+    <p class="status" aria-live="polite" data-status>{active.status}</p>
+
+    <div class="inspect">
+      <p class="label inspect-label" id={`stages-${p.id}`}>Inspect a stage</p>
+      <ul class="stage-list" role="list" aria-labelledby={`stages-${p.id}`}>
+        {flow.stages.map((s) => (
+          <li><button type="button" class="stage-btn" data-stage={s.id} aria-pressed="false">{s.label}</button></li>
+        ))}
+      </ul>
+      <p class="stage-desc" aria-live="polite" data-desc hidden></p>
+    </div>
+  </figure>
+</article>
+
+<script>
+  import { gsap, ScrollTrigger, withMotion, twos } from '../../scripts/motion';
+
+  type Mode = { id: string; edges: string[]; nodes: string[]; status: string };
+  const root = document.querySelector<HTMLElement>('[data-proof]');
+
+  if (root) {
+    const data: { modes: Mode[]; stages: Record<string, string> } = JSON.parse(root.dataset.client!);
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const desc = root.querySelector<HTMLElement>('[data-desc]')!;
+    const diagrams = [...root.querySelectorAll<SVGSVGElement>('[data-diagram]')];
+    const stageButtons = [...root.querySelectorAll<HTMLButtonElement>('.stage-btn')];
+    let motion = false;
+
+    function apply(modeId: string) {
+      const mode = data.modes.find((m) => m.id === modeId)!;
+      status.textContent = mode.status;
+      for (const svg of diagrams) {
+        svg.querySelectorAll<SVGPathElement>('[data-edge]').forEach((e) => {
+          e.classList.toggle('on', mode.edges.includes(e.dataset.edge!));
+        });
+        svg.querySelectorAll<SVGGElement>('[data-node]').forEach((n) => {
+          n.classList.toggle('on', mode.nodes.includes(n.dataset.node!));
+        });
+        if (motion && svg.getBoundingClientRect().width > 0) drawPath(svg, mode);
+      }
+    }
+
+    // Red pencil retraces the chosen path, segment by segment, on twos.
+    function drawPath(svg: SVGSVGElement, mode: Mode) {
+      const all = svg.querySelectorAll<SVGPathElement>('[data-edge]');
+      gsap.killTweensOf(all);
+      all.forEach((e) => {
+        e.style.strokeDasharray = '';
+        e.style.strokeDashoffset = '';
+      });
+      const paths = mode.edges
+        .map((k) => svg.querySelector<SVGPathElement>(`[data-edge="${k}"]`))
+        .filter((x): x is SVGPathElement => !!x);
+      const tl = gsap.timeline({
+        onComplete: () => paths.forEach((p) => (p.style.strokeDasharray = '')),
+      });
+      paths.forEach((path) => {
+        const len = path.getTotalLength();
+        path.style.strokeDasharray = `${len}`;
+        tl.fromTo(path, { strokeDashoffset: len }, { strokeDashoffset: 0, ...twos(Math.min(0.5, 0.12 + len / 900)) });
+      });
+    }
+
+    root.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((r) =>
+      r.addEventListener('change', () => r.checked && apply(r.value)),
+    );
+
+    function inspect(id: string) {
+      const btn = stageButtons.find((b) => b.dataset.stage === id);
+      const wasOn = btn?.getAttribute('aria-pressed') === 'true';
+      stageButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      diagrams.forEach((svg) => svg.querySelectorAll('[data-node]').forEach((n) => n.classList.remove('picked')));
+      if (wasOn || !btn) {
+        desc.hidden = true;
+        return;
+      }
+      btn.setAttribute('aria-pressed', 'true');
+      diagrams.forEach((svg) => svg.querySelector(`[data-node="${id}"]`)?.classList.add('picked'));
+      desc.textContent = data.stages[id] ?? '';
+      desc.hidden = false;
+    }
+    stageButtons.forEach((b) => b.addEventListener('click', () => inspect(b.dataset.stage!)));
+    diagrams.forEach((svg) =>
+      svg.querySelectorAll<SVGGElement>('[data-node]').forEach((n) =>
+        n.addEventListener('click', () => inspect(n.dataset.node!)),
+      ),
+    );
+
+    withMotion(() => {
+      motion = true;
+      // The editor's marks draw in once, when the sheet reaches the reader.
+      const marks = root.querySelectorAll<SVGPathElement>('.draw-mark');
+      marks.forEach((m) => (m.style.strokeDasharray = `${m.getTotalLength()}`));
+      gsap.fromTo(
+        marks,
+        { strokeDashoffset: (_: number, el: SVGPathElement) => el.getTotalLength() },
+        {
+          strokeDashoffset: 0,
+          stagger: 0.25,
+          ...twos(0.6),
+          scrollTrigger: { trigger: root, start: 'top 70%', once: true },
+        },
+      );
+      // First sight of the diagram: the current path is traced in red pencil.
+      ScrollTrigger.create({
+        trigger: root.querySelector('.trace'),
+        start: 'top 75%',
+        once: true,
+        onEnter: () => {
+          const checked = root.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+          if (checked) apply(checked.value);
+        },
+      });
+      return () => {
+        motion = false;
+      };
+    });
+  }
+</script>
+
+<style>
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gutter);
+    row-gap: clamp(1.25rem, 2.5vw, 2.25rem);
+  }
+
+  .proof-head {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    border-bottom: var(--rule) solid var(--ink);
+    padding-bottom: 0.6rem;
+  }
+  .proof-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-3);
+    line-height: 0.9;
+    text-transform: uppercase;
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .proof-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .caption-link { text-decoration: none; background: var(--pulp-light); }
+  .caption-link:hover { background: var(--yellow); }
+
+  .galley { grid-column: 1 / span 7; }
+  .summary { max-width: var(--measure); font-size: var(--step-1); line-height: 1.5; }
+  .stack { margin-top: 1rem; color: var(--ink-soft); }
+
+  .margin {
+    grid-column: 9 / -1;
+    display: grid;
+    grid-template-columns: 1.1rem 1fr;
+    gap: 0.6rem;
+    align-self: start;
+  }
+  .bracket { width: 100%; height: 100%; }
+
+  .figures {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
+    border-top: 1px solid var(--ink);
+    padding-top: 1rem;
+  }
+  .figure { display: grid; gap: 0.25rem; align-content: start; }
+  .figure dt { color: var(--ink-soft); }
+  .figure-value {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-3);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  .figure-hero .figure-value { justify-self: start; padding-inline: 0.15em; }
+  .figure-hero .figure-value span { position: relative; z-index: 1; }
+  .circle-mark {
+    position: absolute;
+    left: -9%;
+    top: -24%;
+    width: 120%;
+    height: 150%;
+    overflow: visible;
+  }
+  .figure-small {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+
+  /* ---- The traced diagram ---- */
+  .trace {
+    grid-column: 1 / -1;
+    padding: clamp(1rem, 2vw, 1.75rem);
+    display: grid;
+    gap: 1rem;
+  }
+  .trace-head { display: grid; gap: 0.15rem; }
+  .trace-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-2);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .trace-hint { color: var(--ink-soft); font-size: var(--step--1); }
+
+  .grades {
+    border: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .grades legend { float: left; margin-right: 0.75rem; }
+  .grade-opt { position: relative; }
+  .grade-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+  .grade-opt span {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border: 2px solid var(--ink);
+    font-family: var(--font-label);
+    font-weight: 700;
+    background: var(--pulp);
+  }
+  .grade-opt input:checked + span { background: var(--ink); color: var(--pulp); }
+  .grade-opt input:focus-visible + span { outline: 3px solid var(--red-pencil); outline-offset: 2px; }
+
+  .diagram { width: 100%; height: auto; overflow: visible; }
+  .diagram-tall { display: none; max-width: 340px; }
+
+  .edge {
+    fill: none;
+    stroke: var(--ink-faint);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .edge.dashed:not(.on) { stroke-dasharray: 5 5; }
+  .edge.on { stroke: var(--red-pencil); stroke-width: 3; }
+  .loop-label {
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-style: italic;
+    fill: var(--ink-soft);
+  }
+  .node { cursor: pointer; }
+  .node rect {
+    fill: var(--pulp);
+    stroke: var(--ink-faint);
+    stroke-width: 1.6;
+    filter: url(#rough-edge);
+  }
+  .node.on rect { stroke: var(--ink); stroke-width: 2.4; fill: var(--pulp-light); }
+  .node.picked rect { fill: var(--yellow); }
+  .node-label {
+    font-family: var(--font-label);
+    font-weight: 800;
+    font-size: 15px;
+    fill: var(--ink-faint);
+  }
+  .node.on .node-label { fill: var(--ink); }
+  .node-sub {
+    font-family: var(--font-label);
+    font-size: 11.5px;
+    fill: var(--ink-faint);
+  }
+  .node.on .node-sub { fill: var(--ink-soft); }
+
+  .status {
+    max-width: var(--measure);
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--red-pencil);
+  }
+
+  .inspect { display: grid; gap: 0.5rem; }
+  .stage-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .stage-btn {
+    padding: 0.2rem 0.65rem;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    font-family: var(--font-label);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .stage-btn:hover { background: var(--pulp-deep); }
+  .stage-btn[aria-pressed='true'] { background: var(--yellow); }
+  .stage-desc {
+    max-width: var(--measure);
+    background: var(--pulp-deep);
+    border: 2px solid var(--ink);
+    padding: 0.6rem 0.85rem;
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 900px) {
+    .galley, .margin { grid-column: 1 / -1; }
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .figure-hero { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .diagram-wide { display: none; }
+    .diagram-tall { display: block; margin-inline: auto; }
+  }
+</style>

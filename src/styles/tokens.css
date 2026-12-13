@@ -1,0 +1,50 @@
+/* Print & Paint: design tokens. Shared contract; main session edits only.
+   Night stock (docs §20): the site is printed on black and lit by its objects. The names stay
+   (pulp is the ground, ink the key plate) so every component keeps working; the values turned over. */
+:root {
+  /* Ground and the printed light */
+  --pulp: #07080a;        /* lamp-black ground */
+  --pulp-deep: #12141a;   /* lacquer: panel shade */
+  --pulp-light: #0e1015;  /* lifted panels */
+  --edge: #262b35;        /* the edge of a panel, hairlines */
+  --ink: #ece6d9;         /* bone: the key plate, 16:1 on the ground */
+  --ink-soft: #a29e93;    /* ash: secondary text, 7.5:1 on the ground */
+  --ink-faint: #3a404c;   /* graphite: construction lines, never text */
+  --night: #12141a;
+
+  /* Spot lights */
+  --red-pencil: #ff5147;  /* signal: corrections, honest caveats; 6.4:1 on the ground */
+  --phosphor: #4fe3c1;    /* mint */
+  --brass: #ffb547;       /* amber, the lamp's colour */
+
+  /* Process plates: misregistration and dot glow only, never body text (ACR's own plates) */
+  --cyan: #38c3e6;
+  --magenta: #e6458c;
+  --yellow: #ffb547;
+
+  /* Type: --font-display (Big Shoulders, optical-size axis) and --font-body (Literata)
+     are defined by Astro's <Font> components in Base.astro. Labels use the same family;
+     font-optical-sizing picks the text cut at small sizes. */
+  --font-label: var(--font-display);
+
+  --step--1: clamp(0.88rem, 0.84rem + 0.2vw, 0.98rem);
+  --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);
+  --step-1: clamp(1.3rem, 1.15rem + 0.7vw, 1.65rem);
+  --step-2: clamp(1.7rem, 1.4rem + 1.4vw, 2.5rem);
+  --step-3: clamp(2.4rem, 1.8rem + 3vw, 4.4rem);
+  --step-4: clamp(3.4rem, 2.2rem + 6vw, 7.5rem);
+  --step-cover: clamp(3rem, 17.2vw, 17rem); /* sized so the 10-letter first name fits at 360px */
+
+  --measure: 64ch;
+
+  /* Space */
+  --gutter: clamp(10px, 0.6rem + 0.6vw, 18px);  /* panel gutter */
+  --pad: clamp(1rem, 0.6rem + 2vw, 2.25rem);
+  --page: min(1360px, 100% - 2 * var(--pad));
+  --rule: 2.5px;          /* panel border weight */
+
+  /* Motion: two clocks */
+  --frame: 83ms;          /* one frame on twos = 1/12 s */
+  --ease-read: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-read: 320ms;
+}

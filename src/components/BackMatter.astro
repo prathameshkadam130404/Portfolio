@@ -1,0 +1,420 @@
+---
+/**
+ * The back matter (docs/3D-JOURNEYS.md section 20): research, the letters page (about) and the back
+ * cover (contact). Same night stock and lettering as the contents page.
+ * Research shows only the papers the owner shows: the ρ-map manuscript (its own world, an engraved
+ * chart, so it hangs here as a light plate) and the fake-news paper. The quantum-kernel entry in
+ * profile.json is not shown.
+ */
+import profile from '../data/profile.json';
+import { href } from '../lib/url';
+
+const { person, contact, experience, education, certifications, skills } = profile;
+const firstSentence = (s: string) => s.split(/(?<=[.?])\s/)[0];
+const rho = profile.research.find((r) => r.id === 'rho-map')!;
+const fnp = profile.research.find((r) => r.id === 'fake-news-paper')!;
+
+/** The handle at the end of a profile URL: the label already names the site. */
+const handle = (url: string) => url.replace(/\/$/, '').split('/').pop()!;
+const stamps = [
+  { key: 'mail', label: 'Email', value: contact.email, url: `mailto:${contact.email}`, external: false },
+  { key: 'linkedin', label: 'LinkedIn', value: handle(contact.linkedin), url: contact.linkedin, external: true },
+  { key: 'github', label: 'GitHub', value: handle(contact.github), url: contact.github, external: true },
+  { key: 'phone', label: 'Phone', value: contact.phone, url: `tel:${contact.phone.replace(/[^\d+]/g, '')}`, external: false },
+];
+const plates = ['c', 'm', 'y', 'k'];
+---
+
+<section class="research page" id="research" aria-labelledby="research-title" tabindex="-1">
+  <header class="sec-head">
+    <p class="kicker label">Research</p>
+    <h2 id="research-title" class="sec-title">Papers</h2>
+  </header>
+  <ol class="papers" role="list">
+    <li class="chart-plate">
+      <p class="chart-status label">{rho.status}</p>
+      <h3 class="chart-title">{rho.title}</h3>
+      <p class="chart-lead">{firstSentence(rho.abstract)}</p>
+      <p class="chart-links">
+        <a class="enter" href={href('lab/paper/')}>Survey the chart<span class="visually-hidden">: {rho.title}</span></a>
+      </p>
+    </li>
+    <li class="paper-note panel">
+      <p class="note-status label">{fnp.status}</p>
+      <h3 class="note-title">{fnp.title}</h3>
+      <p class="note-lead">{firstSentence(fnp.abstract)}</p>
+      <p><a class="source label" href={fnp.repo} rel="noopener noreferrer">Source on GitHub<span class="visually-hidden">: {fnp.title}</span></a></p>
+    </li>
+  </ol>
+</section>
+
+<section class="about page" id="about" aria-labelledby="about-title" tabindex="-1">
+  <header class="sec-head">
+    <p class="kicker label">About</p>
+    <h2 id="about-title" class="sec-title">The letters page</h2>
+    <p class="sec-note">{person.role}, {person.location}.</p>
+  </header>
+  <div class="letters">
+    <div class="ledger">
+      <h3 class="col-head label">Experience</h3>
+      <dl>
+        {
+          experience.map((e) => (
+            <div class="row">
+              <dt class="label">{e.when}</dt>
+              <dd>
+                <strong>{e.what}</strong>
+                <span>{e.detail}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <h3 class="col-head label">Education</h3>
+      <dl>
+        {
+          education.map((e) => (
+            <div class="row">
+              <dt class="label">{e.when}</dt>
+              <dd>
+                <strong>{e.what}</strong>
+                <span>{e.detail}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <h3 class="col-head label">Certifications</h3>
+      <dl>
+        {
+          certifications.map((e) => (
+            <div class="row">
+              <dt class="label">{e.when}</dt>
+              <dd>
+                <strong>
+                  {'url' in e && e.url ? (
+                    <a href={e.url} rel="noopener noreferrer">
+                      {e.what}
+                    </a>
+                  ) : (
+                    e.what
+                  )}
+                </strong>
+                <span>{e.detail}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="tools">
+      <h3 class="col-head label">Tools</h3>
+      {
+        Object.entries(skills).map(([group, list]) => (
+          <div class="tool-group">
+            <h4 class="label">{group}</h4>
+            <p>{list.join(', ')}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="backcover" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <span class="dotglow backcover-glow" aria-hidden="true"></span>
+  <div class="page backcover-grid">
+    <p class="kicker label">Contact</p>
+    <h2 id="contact-title" class="sign-off">
+      <span class="visually-hidden">Write to me</span>
+      <span class="plates" aria-hidden="true">
+        {plates.map((p) => <span class={`plate plate-${p}`}>Write to me</span>)}
+      </span>
+    </h2>
+    <p class="sign-status">{person.status}.</p>
+    <ul class="stamps" role="list">
+      {
+        stamps.map((s) => (
+          <li>
+            <a class={`stamp stamp-${s.key}`} href={s.url} rel={s.external ? 'noopener noreferrer' : undefined}>
+              <span class="stamp-label label">{s.label}</span>
+              <span class="stamp-value">{s.value}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <footer class="page colophon label">
+    Set in Big Shoulders and Literata; each world in its own face. Models made in Blender, run with three.js and Astro.
+  </footer>
+</section>
+
+<style>
+  /* the norm bar ‖ is in none of the web faces: take it from an installed maths face, as the chart's
+     own page does (local() is not a download, so font-src 'self' holds) */
+  @font-face {
+    font-family: 'Chart Symbols';
+    src: local('Cambria Math'), local('STIX Two Math'), local('STIXTwoMath-Regular');
+    unicode-range: U+2016;
+  }
+  section:focus { outline: none; }
+  .research,
+  .about {
+    padding-block: clamp(3rem, 7vw, 6rem);
+    display: grid;
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+    border-top: 1px solid var(--edge);
+  }
+  .sec-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: 0.4rem 2.25rem;
+  }
+  .kicker {
+    grid-column: 1 / -1;
+    color: var(--yellow);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  .sec-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--step-3);
+    line-height: 0.86;
+    text-transform: uppercase;
+  }
+  .sec-note { color: var(--ink-soft); }
+
+  /* ---- research: the chart hangs as a light engraved plate; the other paper is a dark note ---- */
+  .papers {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: calc(var(--gutter) * 1.6);
+  }
+  .chart-plate {
+    grid-column: span 7;
+    position: relative;
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+    padding: clamp(1.3rem, 0.9rem + 1.8vw, 2.3rem);
+    background: #f3efe4;
+    color: #1f1c19;
+    font-family: var(--font-paper-greek), 'Chart Symbols', var(--font-paper), Georgia, serif;
+    box-shadow: 0 0 0 1px #d9c084, 6px 6px 0 var(--edge);
+  }
+  .chart-status {
+    font-family: inherit;
+    font-style: italic;
+    color: #5a4632;
+    letter-spacing: 0.02em;
+  }
+  .chart-title {
+    font-weight: 400;
+    font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.35rem);
+    line-height: 1.12;
+    max-width: 26ch;
+    /* the hand-coloured washes falling loosely off the engraved line (the chart's own plates) */
+    text-shadow:
+      calc(min(0.06em, 2px) * -1) 0 0 #d9c084,
+      min(0.06em, 2px) calc(min(0.06em, 2px) * 0.6) 0 #a9cbd6;
+  }
+  .chart-lead {
+    max-width: 58ch;
+    font-size: var(--step-0);
+    line-height: 1.55;
+  }
+  .chart-plate .enter {
+    background: #1f1c19;
+    color: #f3efe4;
+    box-shadow: 3px 3px 0 #a9cbd6;
+  }
+  .paper-note {
+    grid-column: span 5;
+    display: grid;
+    gap: 0.8rem;
+    align-content: start;
+    padding: clamp(1.2rem, 0.8rem + 1.6vw, 2.1rem);
+  }
+  .note-status {
+    color: color-mix(in srgb, var(--yellow) 60%, var(--ink));
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .note-title {
+    font-family: var(--font-studio-text), var(--font-body);
+    font-weight: 600;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .note-lead {
+    font-weight: 360;
+    color: color-mix(in srgb, var(--ink) 88%, var(--pulp));
+  }
+
+  .enter {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--pulp);
+    padding: 0.45em 0.85em 0.4em;
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 3px 3px 0 var(--yellow);
+  }
+  .source {
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .source:hover { color: var(--ink); }
+
+  /* ---- about: the letters page, a ledger and a tool rack ---- */
+  .letters {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 3rem) calc(var(--gutter) * 1.6);
+  }
+  .ledger { grid-column: span 7; display: grid; gap: 0.9rem; align-content: start; }
+  .tools { grid-column: span 5; display: grid; gap: 1.1rem; align-content: start; }
+  .col-head {
+    color: var(--yellow);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--edge);
+  }
+  .col-head:not(:first-child) { margin-top: 1.1rem; }
+  dl { display: grid; gap: 0.85rem; }
+  .row {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.25rem 1rem;
+  }
+  dt { color: var(--ink-soft); padding-top: 0.15rem; }
+  dd { display: grid; gap: 0.15rem; }
+  dd strong { font-weight: 600; }
+  dd span { color: var(--ink-soft); font-weight: 360; font-size: var(--step--1); line-height: 1.5; }
+  .tool-group { display: grid; gap: 0.2rem; }
+  .tool-group h4 {
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .tool-group p { color: var(--ink-soft); font-weight: 360; line-height: 1.55; }
+
+  /* ---- the back cover: a lettered sign-off and the ways to write, as stamps ---- */
+  .backcover {
+    position: relative;
+    overflow: clip;
+    padding-block: clamp(3.5rem, 8vw, 7rem) clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--edge);
+    background:
+      radial-gradient(90% 70% at 85% 30%, #1c1631 0%, transparent 70%),
+      radial-gradient(70% 60% at 10% 100%, #0e2a2d 0%, transparent 70%);
+  }
+  .backcover-glow {
+    --glow: var(--magenta);
+    --dot: 8px;
+    right: -6%;
+    top: -8%;
+    width: min(52vw, 720px);
+    aspect-ratio: 1.25;
+    opacity: 0.5;
+  }
+  .backcover-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.6rem);
+  }
+  .sign-off {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(3rem, 1.5rem + 8vw, 10rem);
+    line-height: 0.84;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+  }
+  /* resting just off register, never over 2px (docs 19.2) */
+  .sign-off .plate-c { --dx: calc(min(0.03em, 2px) * -1); --dy: 0px; }
+  .sign-off .plate-m { --dx: min(0.03em, 2px); --dy: calc(min(0.03em, 2px) * 0.6); }
+  .sign-off .plate-y { --dx: 0px; --dy: calc(min(0.03em, 2px) * -0.6); }
+  .sign-status {
+    max-width: 52ch;
+    font-size: var(--step-1);
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--ink) 88%, var(--pulp));
+  }
+  .stamps {
+    list-style: none;
+    padding: 0;
+    margin-top: clamp(0.5rem, 1.5vw, 1.25rem);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--gutter) * 1.6);
+  }
+  .stamp {
+    display: grid;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 0.9rem 1rem 1rem;
+    background: var(--ink);
+    color: var(--pulp);
+    text-decoration: none;
+    box-shadow: 4px 4px 0 var(--stamp, var(--yellow));
+  }
+  .stamp-mail { --stamp: var(--yellow); }
+  .stamp-linkedin { --stamp: var(--cyan); }
+  .stamp-github { --stamp: var(--magenta); }
+  .stamp-phone { --stamp: var(--phosphor); }
+  .stamp-label {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: color-mix(in srgb, var(--pulp) 70%, var(--ink));
+  }
+  .stamp-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-0);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  :global(html.motion) .stamp { transition: transform 0.25s steps(3, end), box-shadow 0.25s steps(3, end); }
+  :global(html.motion) .stamp:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--stamp, var(--yellow)); }
+  .stamp:focus-visible { outline-offset: 5px; }
+
+  .colophon {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+    padding-top: 1rem;
+    border-top: 1px solid var(--edge);
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 1000px) {
+    .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .chart-plate,
+    .paper-note,
+    .ledger,
+    .tools { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .sec-head { grid-template-columns: 1fr; }
+    .stamps { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr; }
+  }
+  @media (forced-colors: active) {
+    .chart-title { text-shadow: none; }
+  }
+</style>

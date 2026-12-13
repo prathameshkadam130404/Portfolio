@@ -1,0 +1,217 @@
+---
+/**
+ * ACR journey, blockout for the pacing review (docs/3D-JOURNEYS.md section 11). Opened from the contents page.
+ * The words explain the project (section 11.6): every stage card carries the step, the stage text from
+ * profile.json verbatim, and one line saying what the picture stands for.
+ */
+import { Font } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import '../../styles/journey.css';
+
+const acr = profile.projects.find((p) => p.id === 'acr')!;
+const stage = (id: string) => acr.flow!.stages.find((s) => s.id === id)!;
+const modeOf = (id: string) => acr.flow!.modes.find((m) => m.id === id)!;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "What you are looking at" (section 11.6): maps the picture to the real component. */
+const SEE: Record<string, string> = {
+  query: 'The slip is the question. The line is the LangGraph state machine; each station on it is one step.',
+  route: 'The switch is the router. The dark branch ends at the tray where out-of-scope questions are declined instead of answered.',
+  retrieve:
+    'The crystals are dense embedding search, the drawer is BM25 keyword search. Both run at once; the knot where the strands braid back is reciprocal-rank fusion.',
+  rerank: 'The comb is the cross-encoder. It reads each card against the question and reorders the train; the right card moves into the top five.',
+  grade: 'The press is the grader. Its stamp decides the route that follows. Pick a grade to see its route.',
+  rewrite: 'The arm rewrites the question and the loop sends it back for fresh evidence; the stop pin is the bound.',
+  web: 'The globe is web search: the slip goes out past the docs and comes back with one more card.',
+  straight: 'Strong evidence needs no correction, so the slip goes straight on to be answered.',
+  generate: 'The press prints the answer from the cards the slip carries; each tab is a citation back to its source.',
+};
+
+const main = ['query', 'route', 'retrieve', 'rerank', 'grade'].map((id) => ({ ...stage(id), see: SEE[id] }));
+const web = stage('web');
+const gen = { ...stage('generate'), see: SEE.generate };
+const correct = [
+  { mode: 'strong', label: 'Straight on', sub: 'no correction', desc: modeOf('strong').status, see: SEE.straight },
+  { mode: 'ambiguous', label: 'Rewrite', sub: 'bounded loop', desc: modeOf('ambiguous').status, see: SEE.rewrite },
+  { mode: 'weak', label: web.label, sub: web.sub, desc: web.desc, see: SEE.web },
+];
+const railLabels = [...main.map((s) => s.label), 'Correct', gen.label];
+
+/** Comic name tags on the objects (section 12.3): a name and one short line, never a sentence. */
+const TAGS = [
+  { id: 'question', name: 'Question', sub: 'what the user asked' },
+  { id: 'router', name: 'Router', sub: stage('route').sub },
+  { id: 'declined', name: 'Declined', sub: 'out of scope' },
+  { id: 'dense', name: 'Dense search', sub: 'embeddings' },
+  { id: 'bm25', name: 'Keyword search', sub: 'BM25' },
+  { id: 'fusion', name: 'Fusion', sub: 'reciprocal rank' },
+  { id: 'reranker', name: 'Reranker', sub: stage('rerank').sub },
+  { id: 'top5', name: 'Top 5', sub: 'hit@5' },
+  { id: 'grader', name: 'Grader', sub: 'grades its evidence' },
+  { id: 'rewrite', name: 'Rewrite', sub: 'a sharper question' },
+  { id: 'stop', name: 'Stop gate', sub: 'the loop is bounded' },
+  { id: 'web', name: web.label, sub: web.sub },
+  { id: 'straight', name: 'Straight on', sub: 'no correction needed' },
+  { id: 'generator', name: 'Generator', sub: stage('generate').sub },
+  { id: 'citations', name: 'Citations', sub: 'one per card used' },
+];
+---
+
+<Base title={`${acr.title}: a reference library · Prathamesh Kadam`} description={acr.summary.split(/(?<=\.)\s/)[0]} world>
+  <Font slot="head" cssVariable="--font-acr" preload={[{ style: 'normal' }]} />
+  <Font slot="head" cssVariable="--font-acr-text" preload={[{ weight: '400', style: 'normal' }]} />
+  <section class="jr opening acr" aria-labelledby="acr-title">
+    <p class="kicker">Project 01 <span aria-hidden="true">/</span> {acr.year}</p>
+    <h1 id="acr-title">{acr.title}</h1>
+    <p class="summary">{acr.summary}</p>
+    <p class="how">The slip below is a question. Follow it through every step the system takes before it answers.</p>
+  </section>
+
+  <section class="jr journey acr" data-journey aria-label={`${acr.title}: the pipeline, step by step`}>
+    <div class="stage">
+      <div class="view">
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="tags" data-tags aria-hidden="true">
+          {
+            TAGS.map((t) => (
+              <div class:list={['tag', t.id === 'top5' && 'tag-span']} data-tag={t.id}>
+                {t.id === 'top5' ? <i class="tag-bracket" /> : <i class="tag-dot" />}
+                <i class="tag-line" />
+                <span class="tag-box">
+                  <b>{t.name}</b>
+                  {t.sub && <small>{t.sub}</small>}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="Pipeline steps">
+        <ol role="list">
+          {
+            railLabels.map((label, i) => (
+              <li>
+                <button type="button" data-rail={i}>
+                  <span class="rail-n">{pad(i + 1)}</span>
+                  <span class="rail-label" data-rail-label={i === 5 ? 'correct' : undefined}>
+                    {label}
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <ol class="cards" role="list" aria-live="polite">
+        {
+          main.map((s, i) => (
+            <li class="card" data-card={i}>
+              <p class="card-step">{pad(i + 1)} of 07</p>
+              <h2 class="card-title">
+                {s.label}
+                {s.sub && <span class="card-sub"> {s.sub}</span>}
+              </h2>
+              <p class="card-desc">{s.desc}</p>
+              <p class="card-see">{s.see}</p>
+              {s.id === 'grade' && (
+                <fieldset class="control" data-grade>
+                  <legend>What did the grader decide?</legend>
+                  <div class="control-options">
+                    {acr.flow!.modes.map((m) => (
+                      <label>
+                        <input type="radio" name="acr-grade" value={m.id} checked={m.id === 'ambiguous'} />
+                        <span>{m.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {acr.flow!.modes.map((m) => (
+                    <p class="control-status" data-status={m.id}>
+                      <span class="print-only">{m.label}: </span>
+                      {m.status}
+                    </p>
+                  ))}
+                </fieldset>
+              )}
+            </li>
+          ))
+        }
+        {
+          correct.map((s) => (
+            <li class="card" data-card="5" data-variant={s.mode}>
+              <p class="card-step">06 of 07<span class="print-only"> ({s.mode} route)</span></p>
+              <h2 class="card-title">
+                {s.label}
+                <span class="card-sub"> {s.sub}</span>
+              </h2>
+              <p class="card-desc">{s.desc}</p>
+              <p class="card-see">{s.see}</p>
+            </li>
+          ))
+        }
+        <li class="card" data-card="6">
+          <p class="card-step">07 of 07</p>
+          <h2 class="card-title">{gen.label}<span class="card-sub"> {gen.sub}</span></h2>
+          <p class="card-desc">{gen.desc}</p>
+          <p class="card-see">{gen.see}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="jr closing acr" aria-labelledby="acr-results">
+    <h2 id="acr-results">What it measured</h2>
+    <dl class="metrics">
+      {
+        acr.metrics.map((m) => (
+          <div>
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="note">{acr.note}</p>
+    <p class="stack">{acr.stack.join(' · ')}</p>
+    <p><a href={acr.repo} rel="noopener noreferrer">The code, on GitHub</a></p>
+  </section>
+</Base>
+
+
+<script>
+  import { mountJourney } from '../../lab/journey/page';
+  import { createJourney, stillAt, MODES, type Mode } from '../../lab/acr/journey';
+
+  const section = document.querySelector<HTMLElement>('[data-journey]');
+  if (section) {
+    const statuses = [...section.querySelectorAll<HTMLElement>('[data-status]')];
+    const correctLabel = section.querySelector<HTMLElement>('[data-rail-label="correct"]');
+    const radios = [...section.querySelectorAll<HTMLInputElement>('input[name="acr-grade"]')];
+    const railText: Record<Mode, string> = { strong: 'Straight on', ambiguous: 'Rewrite', weak: 'Web search' };
+    let mode: Mode = (radios.find((r) => r.checked)?.value as Mode) ?? 'ambiguous';
+
+    const page = mountJourney({
+      section,
+      name: 'acr',
+      stillAt,
+      printStage: 4, // the grading press, just after the stamp
+      lastCard: 6,
+      variant: () => mode,
+      onShow: () => {
+        for (const p of statuses) p.classList.toggle('is-chosen', p.dataset.status === mode);
+        if (correctLabel) correctLabel.textContent = railText[mode];
+      },
+      create: ({ canvas, tags, onStage }) => createJourney({ canvas, mode, tags, onState: (st) => onStage(st.stage) }),
+    });
+    for (const r of radios) {
+      r.addEventListener('change', async () => {
+        if (!r.checked || !MODES.includes(r.value as Mode)) return;
+        mode = r.value as Mode;
+        (await page.ready)?.setMode(mode);
+        page.refresh();
+      });
+    }
+  }
+</script>

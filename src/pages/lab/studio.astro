@@ -1,0 +1,289 @@
+---
+/**
+ * The Night Studio (docs/3D-JOURNEYS.md section 18): three projects in one dark room. Opened from the contents page.
+ * Every card's "what it does" line is the project's own summary from profile.json, split where it turns;
+ * the "what you are looking at" line maps the picture to it. The worked problem, the word weights, the
+ * gauge readings and the verdict are illustrations, and the page says so.
+ */
+import { Font } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import '../../styles/journey.css';
+
+const P = (id: string) => profile.projects.find((x) => x.id === id)!;
+const calc = P('ai-calc');
+const news = P('fake-news');
+const dsa = P('dsa-prep');
+const paper = profile.research.find((x) => x.id === 'fake-news-paper')!;
+const pad = (n: number) => String(n).padStart(2, '0');
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** One full stop at the end, never two. */
+const stop = (s: string) => s.replace(/\.*$/, '.');
+const metric = (p: typeof calc, label: string) => p.metrics.find((m) => m.label === label)?.value ?? '';
+
+// the summaries, split where they turn (at the dash, or between sentences)
+const [calcA, calcB] = calc.summary.split(' — ');
+const newsSentences = news.summary.split(/(?<=\.)\s+/);
+const [dsaA, dsaB] = dsa.summary.split(' — ');
+const accuracy = metric(calc, 'accuracy'); // "+40% vs single-prompt baseline"
+const [accNum, accVs] = accuracy.split(/\s+(?=vs\b)/);
+
+const STAGES = [
+  {
+    label: 'The studio',
+    sub: 'three projects, one room',
+    desc: `${calc.title}, ${news.title} and ${dsa.title}: three projects, kept in one room.`,
+    see: 'The room is dark, and nothing in it gives light but the work. Before anything runs it is only pencil: a slate on a drafting table, a press of pages on a desk, a mobile hung from the ceiling, and a guide line on the floor between them.',
+  },
+  {
+    label: calc.title,
+    sub: 'the problem, by hand',
+    desc: stop(calcA),
+    see: 'A stylus writes the problem on the slate in light: a right triangle with legs 3 and 4, and c = ?. The writing is the only light on the slate; the wood and the slate show only where it reaches. The problem is an illustration.',
+  },
+  {
+    label: 'Two agents',
+    sub: 'solver and extractor',
+    desc: stop(cap(calcB)),
+    see: 'The plotter is the solver: its pen writes the working step by step. The loupe is the extractor: it slides to the answer and boxes it in cyan.',
+  },
+  {
+    label: news.title,
+    sub: 'the article, read',
+    desc: newsSentences[1],
+    see: 'The address lights first. Then the page is read from the top: words light cyan by their TF-IDF weight, the heaviest brightest, and named entities are ringed in gold. Two gauges give sentiment and readability. The weights and the readings are drawn, not computed.',
+  },
+  {
+    label: 'The verdict',
+    sub: 'text and speaker',
+    desc: newsSentences[0],
+    see: `The speaker's card lights its 27 lamps in magenta, one per feature. Text and record run along the desk into a row of trees; each lights its path to a leaf, and together they turn the verdict lamp. The verdict shown is an illustration. Written up as “${paper.title}” (${paper.status}).`,
+  },
+  {
+    label: dsa.title,
+    sub: 'problems in balance',
+    desc: stop(`${dsaA}: ${dsaB}`),
+    see: 'Each card on the mobile is a problem, hung under its topic. Solved, it glows; left alone, it dims; revision walks the tree, topic by topic, and lights each one again.',
+  },
+  {
+    label: 'The studio, lit',
+    sub: 'by its work',
+    desc: `${calc.stack.join(', ')}. ${news.stack.join(', ')}. ${dsa.stack.join(', ')}.`,
+    see: 'Pulled back, the room is lit only by what was made in it: the slate in gold and cyan, the press in cyan, magenta and red, the mobile in gold. Everything else stays black.',
+  },
+];
+const railLabels = ['Dark', 'Problem', 'Agents', 'Article', 'Verdict', 'Practice', 'Studio'];
+
+/** Comic name tags on the objects: a name and one short line, never a sentence. */
+const TAGS = [
+  { id: 'canvas', name: 'Full-page canvas', sub: 'the problem, by hand' },
+  { id: 'solver', name: 'Solver agent', sub: 'writes the working' },
+  { id: 'retry', name: 'Retry with backoff', sub: 'waits 1, 2, then 4' },
+  { id: 'extract', name: 'Answer extraction', sub: 'finds it, boxes it' },
+  { id: 'acc', name: `${accNum} accuracy`, sub: accVs },
+  { id: 'url', name: 'Verify by URL', sub: 'the address first' },
+  { id: 'tfidf', name: 'TF-IDF', sub: 'heavier words, brighter' },
+  { id: 'ents', name: 'Named entities', sub: 'ringed' },
+  { id: 'senti', name: 'Sentiment', sub: '' },
+  { id: 'readab', name: 'Readability', sub: '' },
+  { id: 'cred', name: '27 credibility features', sub: 'from speaker history' },
+  { id: 'xgb', name: 'XGBoost', sub: 'boosted trees' },
+  { id: 'verdict', name: 'Verdict', sub: 'illustration' },
+  { id: 'cards', name: 'Problems', sub: 'solved ones glow' },
+  { id: 'revise', name: 'Structured revision', sub: 'topic by topic' },
+  // the closing: what each light is
+  { id: 'kCalc', name: 'Math & Physics Interpreter', sub: String(calc.year) },
+  { id: 'kNews', name: 'Fake-News Detection', sub: String(news.year) },
+  { id: 'kDsa', name: 'DSA Prep', sub: String(dsa.year) },
+];
+const PATHS = [
+  {
+    id: 'fails',
+    label: 'Fails',
+    read: "The first pen's call fails and sputters red. It retries, and each wait is twice the last, 1, 2, then 4, marked on the ruler on the bar; then the turret swings the fallback pen in, and it finishes the working.",
+  },
+  {
+    id: 'answers',
+    label: 'Answers',
+    read: 'The first pen writes the whole working. No retry, no fallback.',
+  },
+];
+---
+
+<Base title="The night studio: AI-Calc, fake-news detection, DSA prep · Prathamesh Kadam" description="Three projects in one dark studio, where only the work gives light: a multi-agent maths interpreter, a fake-news classifier and a DSA practice app." world>
+  <Font slot="head" cssVariable="--font-studio" preload />
+  <Font slot="head" cssVariable="--font-studio-text" preload={[{ style: 'normal' }]} />
+  <section class="jr opening studio" aria-labelledby="studio-title">
+    <p class="kicker">Projects <span aria-hidden="true">/</span> {news.year}–{calc.year}</p>
+    <h1 id="studio-title">The night studio</h1>
+    <p class="summary">
+      {calc.title}, {news.title} and {dsa.title}: three projects in one dark room, where each lights only what it touches.
+    </p>
+    <p class="how">Scroll from the slate to the press to the mobile; the rail on the side jumps between them.</p>
+  </section>
+
+  <section class="jr journey studio" data-journey aria-label="The night studio, step by step">
+    <div class="stage">
+      <div class="view">
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="tags" data-tags aria-hidden="true">
+          {
+            TAGS.map((tg) => (
+              <div class="tag" data-tag={tg.id}>
+                <i class="tag-dot" />
+                <i class="tag-line" />
+                <span class="tag-box">
+                  <b>{tg.name}</b>
+                  {tg.sub && <small>{tg.sub}</small>}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="The night studio, step by step">
+        <ol role="list">
+          {
+            railLabels.map((label, i) => (
+              <li>
+                <button type="button" data-rail={i}>
+                  <span class="rail-n">{pad(i + 1)}</span>
+                  <span class="rail-label">{label}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <ol class="cards" role="list" aria-live="polite">
+        {
+          STAGES.map((s, i) => (
+            <li class="card" data-card={i}>
+              <p class="card-step">{pad(i + 1)} of 07</p>
+              <h2 class="card-title">
+                {s.label}
+                <span class="card-sub"> {s.sub}</span>
+              </h2>
+              <p class="card-desc">{s.desc}</p>
+              <p class="card-see">{s.see}</p>
+              {i === 2 && (
+                <fieldset class="control" data-path-control>
+                  <legend>The first model's call</legend>
+                  <div class="control-options">
+                    {PATHS.map((p) => (
+                      <label>
+                        <input type="radio" name="studio-path" value={p.id} checked={p.id === 'fails'} />
+                        <span>{p.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {PATHS.map((p) => (
+                    <p class="control-status" data-status={p.id}>
+                      <span class="print-only">If it {p.label.toLowerCase()}: </span>
+                      {p.read}
+                    </p>
+                  ))}
+                </fieldset>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="jr closing studio" aria-labelledby="studio-results">
+    <h2 id="studio-results">What was made</h2>
+    <dl class="metrics">
+      {
+        calc.metrics.map((m) => (
+          <div>
+            <dt>{calc.title}: {m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+      <div>
+        <dt>{news.title}: features</dt>
+        <dd>TF-IDF text + 27 speaker-credibility</dd>
+      </div>
+      <div>
+        <dt>{dsa.title}</dt>
+        <dd>problem tracking, structured revision</dd>
+      </div>
+    </dl>
+    <p class="limits">
+      {calc.title}: {calc.stack.join(', ')}. {news.title}: {news.stack.join(', ')}. {dsa.title}: {dsa.stack.join(', ')}.
+    </p>
+    <p class="note">
+      Illustration: the slate, the press and the mobile are drawings. The worked triangle, the word weights, the gauge
+      readings, the trees' paths and the verdict are made up to show how each project works; the 27 features, the two
+      agents, the fallback with retries and backoff, and the accuracy figure are the projects' own.
+    </p>
+  </section>
+</Base>
+
+<style>
+  /* night: the ACR palette, cyan for what is read, magenta for the speaker, red for a false verdict */
+  .studio {
+    --cyan: #38c3e6;
+    --magenta: #e6458c;
+    --red: #c8262c;
+  }
+  .studio :global(.tag[data-tag='extract'] .tag-box),
+  .studio :global(.tag[data-tag='acc'] .tag-box),
+  .studio :global(.tag[data-tag='url'] .tag-box),
+  .studio :global(.tag[data-tag='tfidf'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--cyan);
+  }
+  .studio :global(.tag[data-tag='cred'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--magenta);
+  }
+  .studio :global(.tag[data-tag='retry'] .tag-box),
+  .studio :global(.tag[data-tag='verdict'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--red);
+  }
+  .studio.closing .note {
+    border-left-color: var(--cyan);
+  }
+</style>
+
+<script>
+  import { mountJourney } from '../../lab/journey/page';
+  import { createJourney, stillAt } from '../../lab/studio/journey';
+
+  const section = document.querySelector<HTMLElement>('[data-journey]');
+  if (section) {
+    const radios = [...section.querySelectorAll<HTMLInputElement>('input[name="studio-path"]')];
+    const statuses = [...section.querySelectorAll<HTMLElement>('[data-status]')];
+    let path = radios.find((r) => r.checked)?.value ?? 'fails';
+
+    const page = mountJourney({
+      section,
+      name: 'studio',
+      stillAt,
+      printStage: 6, // the closing: the whole studio, lit by its work
+      lastCard: 6,
+      onShow: () => {
+        for (const s of statuses) s.classList.toggle('is-chosen', s.dataset.status === path);
+      },
+      create: ({ canvas, tags, onStage }) =>
+        createJourney({
+          canvas,
+          tags,
+          fail: path === 'fails',
+          onState: (st) => onStage(st.stage),
+        }),
+    });
+    for (const r of radios) {
+      r.addEventListener('change', async () => {
+        if (!r.checked) return;
+        path = r.value;
+        (await page.ready)?.setFail(path === 'fails');
+        page.refresh();
+      });
+    }
+  }
+</script>

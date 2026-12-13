@@ -1,0 +1,176 @@
+---
+/**
+ * Look test for the Lit Spiral (docs/3D-JOURNEYS.md section 9). Unlinked lab page.
+ * ACR, Grade stage only: the question slip rides the spiral into the grading press.
+ */
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+
+const acr = profile.projects.find((p) => p.id === 'acr')!;
+const stages = acr.flow!.stages;
+const index = stages.findIndex((s) => s.id === 'grade');
+const grade = stages[index];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base title="Look test: the Lit Spiral" description="Unlinked look test for the 3D project journeys.">
+  <section class="spiral" data-spiral aria-label={`ACR: ${grade.label} stage, look test`}>
+    <div class="stage">
+      <canvas data-canvas aria-hidden="true"></canvas>
+      <p class="tag">Look test <span aria-hidden="true">/</span> ACR <span aria-hidden="true">/</span> {pad(index + 1)} of {pad(stages.length)}</p>
+      <div class="cap">
+        <p class="cap-kicker">{grade.label}{grade.sub ? <span class="cap-sub"> {grade.sub}</span> : null}</p>
+        <p class="cap-desc">{grade.desc}</p>
+        <ul class="verdicts" role="list" aria-label="Possible grades">
+          <li>strong</li>
+          <li data-verdict="ambiguous">ambiguous</li>
+          <li>weak</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .spiral {
+    --void: #0b0a0f;
+    --chalk: #e8e0ca;
+    position: relative;
+    height: 520svh;
+    background: var(--void);
+    color: var(--chalk);
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* Print Edition / reduced motion: one still frame, no scroll track */
+  :global(html:not(.motion)) .spiral {
+    height: auto;
+  }
+  :global(html:not(.motion)) .stage {
+    position: relative;
+    height: max(560px, 100svh);
+  }
+
+  .tag {
+    position: absolute;
+    top: calc(var(--pad) + 3.2rem);
+    left: var(--pad);
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--chalk) 70%, transparent);
+  }
+  .cap {
+    position: absolute;
+    left: var(--pad);
+    top: calc(var(--pad) + 5.4rem);
+    max-width: 32ch;
+    padding: 0.9rem 1rem 1rem;
+    background: color-mix(in srgb, var(--void) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chalk) 22%, transparent);
+  }
+  .cap p {
+    margin: 0;
+  }
+  .cap-kicker {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.1;
+  }
+  .cap-sub {
+    font-family: var(--font-label);
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--chalk) 65%, transparent);
+  }
+  .cap-desc {
+    margin-top: 0.45rem !important;
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .verdicts {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-label);
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .verdicts li {
+    padding: 0.15rem 0.45rem;
+    border: 1px solid color-mix(in srgb, var(--chalk) 30%, transparent);
+    color: color-mix(in srgb, var(--chalk) 60%, transparent);
+  }
+  .verdicts li:global(.is-stamped) {
+    border: 2px solid #e2433f;
+    color: #f2d9cf;
+    transform: rotate(-4deg);
+  }
+  @media (max-width: 640px) {
+    .tag {
+      top: calc(var(--pad) + 6.6rem);
+    }
+    .cap {
+      top: auto;
+      bottom: var(--pad);
+      right: var(--pad);
+      max-width: none;
+      padding: 0.7rem 0.8rem 0.8rem;
+    }
+    .cap-desc {
+      font-size: 0.86rem;
+    }
+  }
+</style>
+
+<script>
+  import { withMotion, ScrollTrigger } from '../../scripts/motion';
+  import { createSpiral, HIT } from '../../lab/spiral/main';
+
+  const section = document.querySelector<HTMLElement>('[data-spiral]');
+  const canvas = section?.querySelector<HTMLCanvasElement>('[data-canvas]');
+  const verdict = section?.querySelector('[data-verdict="ambiguous"]');
+
+  if (section && canvas) {
+    createSpiral({ canvas, onFrame: (f) => verdict?.classList.toggle('is-stamped', f >= HIT) })
+      .then((spiral) => {
+        // Print Edition first: the stamped frame, drawn once.
+        spiral.still();
+        new ResizeObserver(() => spiral.resize()).observe(canvas);
+
+        withMotion(() => {
+          const st = ScrollTrigger.create({
+            trigger: section,
+            start: 'top top',
+            end: 'bottom bottom',
+            onUpdate: (self) => spiral.setProgress(self.progress),
+          });
+          spiral.setProgress(st.progress);
+          spiral.start();
+          return () => {
+            st.kill();
+            spiral.stop();
+            spiral.still();
+          };
+        });
+      })
+      .catch((err) => console.error('[spiral]', err));
+  }
+</script>

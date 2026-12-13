@@ -1,0 +1,236 @@
+{
+  "_source": "Extracted 2026-12-11 from D:/Portfolio/index.html (v2 site). This is the only thing carried over from the old portfolio. Edit here; the site reads from this file.",
+  "person": {
+    "name": "Prathamesh Balasaheb Kadam",
+    "shortName": "Prathamesh Kadam",
+    "role": "AI & Data Science Engineer",
+    "location": "Pune, Maharashtra, India",
+    "status": "Open to AI/ML engineering & full-stack software roles, and research collaboration",
+    "headline": "I build AI systems that measure themselves.",
+    "intro": "Engineer & researcher working across agentic RAG, production MLOps, and quantum machine learning. Completing a B.Tech in AI & Data Science and lead-authoring research under review at Quantum Machine Intelligence (Springer Nature).",
+    "philosophy": "The through-line in my work is measurement. A RAG pipeline ships with a RAGAS harness and its unflattering numbers intact; an MLOps system ships with drift monitors and 64 tests; a quantum-kernel paper reports the datasets where classical methods still win. If a claim isn't measured, it isn't made.",
+    "loop": ["build", "measure", "correct"]
+  },
+  "contact": {
+    "email": "prathamesh.k2004@gmail.com",
+    "phone": "+91 84830 92406",
+    "github": "https://github.com/prathameshkadam130404",
+    "linkedin": "https://linkedin.com/in/prathamesh-kadam-26748331a"
+  },
+  "projects": [
+    {
+      "id": "acr",
+      "title": "Agentic Corrective RAG",
+      "year": 2026,
+      "flagship": true,
+      "repo": "https://github.com/prathameshkadam130404/acr-agentic-corrective-rag",
+      "summary": "A self-correcting RAG assistant over the FastAPI documentation, built as an explicit LangGraph state machine. It decides whether to retrieve, grades its own evidence (CRAG), rewrites weak queries in a bounded loop, falls back to web search, cites its sources, and abstains when the docs don't cover the question.",
+      "metrics": [
+        { "label": "hit@5", "value": "86% → 100%" },
+        { "label": "faithfulness", "value": "0.70 → 0.80" },
+        { "label": "coverage", "value": "28 / 29 answerable" },
+        { "label": "method", "value": "hybrid dense+BM25, RRF, reranker" }
+      ],
+      "note": "Documented an honest regression: web fallback cut out-of-scope abstention from 90% to 60% — measured, reported, and fixed with a stronger router.",
+      "stack": ["LangGraph", "LangChain", "Chroma", "RAGAS", "FastAPI"],
+      "interactive": "Corrective loop traced live: switch the evidence grade (correct / ambiguous / incorrect) and inspect each stage: route → retrieve → grade → rewrite → web fallback → generate → cite/abstain.",
+      "flow": {
+        "stages": [
+          { "id": "query", "label": "Query", "desc": "The user's question enters the LangGraph state machine." },
+          { "id": "route", "label": "Route", "sub": "in scope?", "desc": "A router decides whether the docs can answer at all. Greetings and off-topic questions are refused honestly instead of hallucinated." },
+          { "id": "retrieve", "label": "Retrieve", "sub": "dense + BM25, RRF", "desc": "Hybrid retrieval: Qwen3 dense embeddings and BM25 run in parallel, merged with reciprocal-rank fusion." },
+          { "id": "rerank", "label": "Rerank", "sub": "cross-encoder", "desc": "A Qwen3 cross-encoder reorders the candidates. Hybrid retrieval plus reranking took hit@5 from 86% to 100%." },
+          { "id": "grade", "label": "Grade", "sub": "CRAG", "desc": "The agent grades its own evidence as strong, ambiguous, or weak. This self-check is the corrective heart of the system." },
+          { "id": "web", "label": "Web search", "sub": "fallback", "desc": "When the docs are weak the agent searches the web. Coverage rose to 28/29 answerable, but abstention fell from 90% to 60%: a documented trade-off." },
+          { "id": "generate", "label": "Generate", "sub": "cited answer", "desc": "Grounded generation with citations, or an honest \"I don't know\". Faithfulness reached 0.80 on the hard set." }
+        ],
+        "modes": [
+          { "id": "strong", "label": "Strong", "path": ["query", "route", "retrieve", "rerank", "grade", "generate"], "status": "Evidence is strong, so the graph generates straight from the retrieved docs. Measured on the easy set: hit@5 100%, faithfulness 0.94." },
+          { "id": "ambiguous", "label": "Ambiguous", "path": ["query", "route", "retrieve", "rerank", "grade", "rewrite", "retrieve", "rerank", "grade", "generate"], "status": "Evidence is ambiguous, so the query is rewritten and retrieval retried in a bounded loop before generating. No infinite self-correction." },
+          { "id": "weak", "label": "Weak", "path": ["query", "route", "retrieve", "rerank", "grade", "web", "generate"], "status": "The docs are weak, so the web-search fallback answers instead. This lifted coverage to 28/29 but cut out-of-scope abstention from 90% to 60%: measured, reported, then fixed with a stronger router." }
+        ]
+      }
+    },
+    {
+      "id": "mlops",
+      "title": "Predictive-Maintenance MLOps Pipeline",
+      "year": 2026,
+      "flagship": true,
+      "repo": "https://github.com/prathameshkadam130404/mlops-predictive-maintenance",
+      "summary": "End-to-end production system predicting turbofan remaining useful life on NASA C-MAPSS. Pandera data contracts gate the DVC pipeline; one shared feature class serves both training and inference to eliminate train–serve skew; MLflow tracks every run with config hashing.",
+      "metrics": [
+        { "label": "R²", "value": "0.993 on 20K samples" },
+        { "label": "drift", "value": "KS · Wasserstein · concept, 3 layers" },
+        { "label": "retraining", "value": "CI-triggered, exit-code driven" },
+        { "label": "tests", "value": "64 pytest" }
+      ],
+      "stack": ["XGBoost", "MLflow", "DVC", "Pandera", "EvidentlyAI", "Docker", "GitHub Actions"],
+      "interactive": "Drift slider: as drift rises the pipeline crosses its threshold and triggers retraining."
+    },
+    {
+      "id": "governor",
+      "title": "Governor — Budget-Aware Agent Loop for Claude Code",
+      "year": 2026,
+      "flagship": false,
+      "repo": "https://github.com/prathameshkadam130404/claude-governor",
+      "summary": "A Claude Code plugin that closes an open loop: the model can see its context window but never the subscription quota clock. Governor puts the gauge in front of the model — a budget line injected every turn with a policy band attached — while a durability layer journals all work to disk and auto-checkpoints, so a hard mid-task cutoff costs one turn instead of the session.",
+      "metrics": [
+        { "label": "validated", "value": "live WIND-DOWN refusal, real quota" },
+        { "label": "forecast", "value": "escalated at 67% — below threshold" },
+        { "label": "coverage", "value": "subagents inherit the budget" },
+        { "label": "dependencies", "value": "zero — plain Node, all local" }
+      ],
+      "note": "Limitations documented, not hidden: no hook point exists mid-generation, and quota data is Pro/Max-only — everything degrades gracefully to context-only mode.",
+      "stack": ["Node.js", "Claude Code Plugin API", "hooks", "statusline", "burn-rate regression"],
+      "interactive": "Budget bands (CRUISE / ECONOMY / WIND-DOWN / CHECKPOINT): switch the band and watch the policy change.",
+      "bands": [
+        { "name": "CRUISE", "from": 0, "order": "No pressure: work normally." },
+        { "name": "ECONOMY", "from": 70, "order": "Keep working, but spend deliberately: read narrowly, batch calls, start no side-quests." },
+        { "name": "WIND-DOWN", "from": 90, "order": "Finish the unit in hand and deliver it; start nothing new; write the resume note." },
+        { "name": "CHECKPOINT", "from": 97, "order": "Stop cleanly: no half-written file, write the resume note, commit, end the turn." }
+      ],
+      "bandsSource": "Policy and default 5-hour thresholds from the plugin's README and governor-policy skill."
+    },
+    {
+      "id": "gateway",
+      "title": "ML Inference Gateway",
+      "year": 2026,
+      "flagship": false,
+      "repo": "https://github.com/prathameshkadam130404/ml-inference-gateway",
+      "summary": "High-concurrency gateway bridging I/O-bound REST traffic with compute-bound models. Java 21 virtual threads batch single requests adaptively (16 requests or 15 ms) and dispatch over gRPC to a Python ONNX server, behind Redis token-bucket rate limiting and PostgreSQL-backed idempotency.",
+      "metrics": [
+        { "label": "resilience", "value": "circuit breaker + bulkhead" },
+        { "label": "observability", "value": "Prometheus via Micrometer" },
+        { "label": "guarantee", "value": "exactly-once per idempotency key" }
+      ],
+      "stack": ["Java 21", "Spring Boot 3", "gRPC", "ONNX Runtime", "Redis", "PostgreSQL"],
+      "interactive": "Load slider: micro-batching absorbs rising load until the rate limiter steps in."
+    },
+    {
+      "id": "ai-calc",
+      "title": "Multi-Agent Math & Physics Interpreter",
+      "year": 2025,
+      "flagship": false,
+      "repo": "https://github.com/prathameshkadam130404/AI-Calc",
+      "summary": "Handwritten problems drawn on a full-page canvas, solved step by step by a multi-agent Gemini pipeline — a solver agent plus an answer-extraction agent, with model fallback, retry logic, and exponential backoff.",
+      "metrics": [
+        { "label": "accuracy", "value": "+40% vs single-prompt baseline" },
+        { "label": "backend", "value": "rate-limited, CORS-hardened Express" }
+      ],
+      "stack": ["React", "Node.js", "Gemini API", "Canvas"]
+    },
+    {
+      "id": "fake-news",
+      "title": "Fake-News Detection System",
+      "year": 2024,
+      "flagship": false,
+      "repo": "https://github.com/prathameshkadam130404/Fake_News_Detection_App",
+      "summary": "XGBoost classifier on the LIAR benchmark fusing TF-IDF text features with 27 handcrafted speaker-credibility features. The Streamlit app verifies articles by URL and breaks down sentiment, readability, and named entities.",
+      "metrics": [],
+      "stack": ["XGBoost", "NLP", "spaCy", "NLTK", "Streamlit"]
+    },
+    {
+      "id": "dsa-prep",
+      "title": "DSA Prep App",
+      "year": 2025,
+      "flagship": false,
+      "repo": "https://github.com/prathameshkadam130404/DSA-PREP-APP",
+      "summary": "A Python practice companion for data-structures and algorithms interview preparation — organized problem tracking and structured revision.",
+      "metrics": [],
+      "stack": ["Python", "DSA"]
+    }
+  ],
+  "research": [
+    {
+      "id": "rho-map",
+      "title": "A ρ-exponent map for scalar outputs cᵀp(A)b under sample-and-query access",
+      "status": "Manuscript",
+      "statusNote": "Venue, status and author list to be supplied by the owner: the manuscript still carries author placeholders.",
+      "abstract": "Theory: how many classical sample-and-query operations does it take to estimate one number, cᵀf(A)b, to additive error ε, counted as a power of ρ = ‖A‖F / ‖A‖? For degree 3 the exponent is 3: a lower bound on a planted family through a Gaussian-noisy Forrelation, and a matching upper bound, in the symmetric and row-plus-column models at fixed precision. The lower bound 3 extends to every fixed degree and to non-PD pseudoinverses, on precision windows that shrink with the degree and the condition number. Every bracket on the map carries its status: proved, sketch or open.",
+      "metrics": [
+        { "label": "degree 3", "value": "exponent 3, proved (fixed ε ≤ 1/136.43)" },
+        { "label": "every fixed degree k ≥ 3", "value": "floor 3; ceiling 4 − 2/⌈k/2⌉" },
+        { "label": "PD inverse, κ = 3", "value": "exponent 3 for ε in (0.00517, 0.01305)" },
+        { "label": "quantum, exact block-encoding", "value": "degree-3 upper-bound exponent 1" }
+      ],
+      "map": [
+        { "id": "d2", "label": "Degree 2", "task": "‖Ab‖², symmetric and row-plus-column", "lo": null, "hi": 2, "loStatus": "O", "hiStatus": "S", "bracket": "[?, 2]", "window": "", "read": "The lower end is conjectured, not proved: open." },
+        { "id": "d3", "label": "Degree 3", "task": "any degree-3 scalar", "lo": 3, "hi": 3, "loStatus": "P", "hiStatus": "P", "bracket": "3", "window": "ε′ ≤ 1/136.43", "read": "Exponent 3 at fixed ε′ ≤ 1/136.43, for ρ ≳ 65 along the planted family; [3, 4] proved in general." },
+        { "id": "d4", "label": "Degree 4", "task": "degree 4", "lo": 3, "hi": 3, "loStatus": "P", "hiStatus": "P", "bracket": "3", "window": "ε ≤ 1/(4·6⁴)", "read": "Exponent 3 at fixed ε (lower window ε ≤ 1/(4·6⁴))." },
+        { "id": "d5", "label": "Degree 5", "task": "degree 5", "lo": 3, "hi": 3.3333, "loStatus": "P", "hiStatus": "P", "bracket": "[3, 10/3]", "window": "ε′ ≤ 1/(17.06·2⁵)", "read": "Both ends proved, fully adaptive; the exponent inside the bracket is open." },
+        { "id": "d6", "label": "Degree k ≥ 6", "task": "degree k ≥ 6", "lo": 3, "hi": 4, "loStatus": "P", "hiStatus": "P", "bracket": "[3, 4 − 2/⌈k/2⌉]", "window": "ε′ ≤ 1/(17.06·2ᵏ)", "read": "Floor 3 on a window ε′ ≤ 1/(17.06·2ᵏ); the adaptive ceiling climbs toward 4 with k." },
+        { "id": "pinv", "label": "Pseudoinverse", "task": "A⁺, non-PD, fixed κ > 1", "lo": 3, "hi": 4, "hiBelow": true, "loStatus": "P", "hiStatus": "P", "bracket": "[3, below 4]", "window": "1/ε′max = 652.3, 149.5, 17.06 at κ = 2, 3, 8", "read": "Proved in the row-plus-column model; the row-only upper end is open." },
+        { "id": "pd3", "label": "PD inverse, κ = 3", "task": "A⁻¹, symmetric PD, κ = 3", "lo": 3, "hi": 3, "loStatus": "P", "hiStatus": "P", "bracket": "3", "window": "ε in (0.00517, 0.01305)", "read": "Exponent 3 up to polylog, only for absolute precision in (0.00517, 0.01305); outside that window it is only bracketed." },
+        { "id": "pdsmall", "label": "PD inverse, small κ", "task": "A⁻¹, symmetric PD, κ in (1.02, 1.8534)", "lo": 2, "hi": 2, "loStatus": "P", "hiStatus": "S", "bracket": "2", "window": "ε = 0.01", "read": "Exponent 2 up to polylog at precision 0.01: lower end proved, upper end a sketch." }
+      ],
+      "facts": {
+        "question": "How many classical sample-and-query operations does it take to estimate one scalar ⟨c, f(A)b⟩ to additive error ε, where ‖A‖ ≤ 1, b and c are unit vectors, and f is a polynomial of degree k or the pseudoinverse? The cost is measured as a power of ρ = ‖A‖F / ‖A‖.",
+        "planted": "The hard family: A is symmetric and block-tridiagonal on a path of four blocks, with a Walsh–Hadamard block H in the middle; only the signs in R₁ and R₂ are hidden. The only walk of length 3 from block 1 to block 4 is 1 → 2 → 3 → 4.",
+        "floor": "For degree 3, a lower bound Ω(ρ³/(ε√log ρ)) against adaptive algorithms on the planted family, via a Gaussian-noisy version of Forrelation.",
+        "ceiling": "An upper bound Õ(ρ³/ε + ρ²/ε² + ε⁻⁴) in the symmetric and row-plus-column models, from a multilevel pairs estimator. Together: exponent 3 at fixed ε ≤ 1/136.43, along the planted family's sizes ρₘ ≳ 65.",
+        "degrees": "The lower bound 3 extends to every fixed degree, on windows that shrink with k; the adaptive upper-bound exponents are 4 − 2/⌈k/2⌉. The upper bounds for k ≥ 5 rest on a general-degree estimator whose proof is condensed.",
+        "pd": "For symmetric positive-definite inverses at κ = 3, the exponent is 3 up to polylogarithmic factors for absolute precision in (0.00517, 0.01305) and ρ ≥ ρ₀(ε); with its constants, this lower bound exceeds ρ² only for ρ ≳ 1.25·10⁵."
+      },
+      "tide": { "kappa": 3, "window": [0.00517, 0.01305], "above": { "to": 0.0718, "bracket": "[2, 3]" }, "below": { "bracket": "[3, 10/3]" }, "trivialFrom": 1, "trivialNote": "ε ≥ (κ − 1)/2: trivial, exponent 0" },
+      "quantum": { "exponent": 1, "read": "Upper bounds only, under an assumed exact block-encoding; the relation between the exponents hides a constant of about 6.7·10¹⁸. No end-to-end polynomial gap for a learning task was found in the scenarios examined." },
+      "caveat": "All results are worst-case and asymptotic; the paper involves no hardware, noise models or datasets. Each lower end holds only inside its precision window, and the map is sparse: open cells stay open.",
+      "interactive": "Pick a task to read its exponent bracket and the status of each end.",
+      "sourceNote": "From the manuscript's abstract, its exponent-map table and its Limitations section."
+    },
+    {
+      "id": "quantum-kernel",
+      "title": "Bell-Decomposition Quantum Kernels: A Multi-Scale Benchmark on Earth Observation and Beyond",
+      "status": "Under review — Quantum Machine Intelligence, Springer Nature · 2026",
+      "authors": "Kadam, P. B. (lead & primary corresponding author), Gaikwad, P. S., Raut, S. S., Shitole, T. U.",
+      "repo": "https://github.com/prathameshkadam130404/Quantum_Kernel",
+      "abstract": "Introduces the Bell-decomposition family of two-qubit quantum-kernel feature maps (BSCM / SRQFM), unified under an adjustable prior, with two closed-form structural identities: a tight |α| ≤ ½ bound on every per-pair Pauli coefficient and exact ZZ-orthogonality under the uniform prior. Benchmarked across So2Sat LCZ42, EuroSAT, four UCI tabular sets, and a transverse-field Ising model.",
+      "metrics": [
+        { "label": "macro-F1", "value": "+0.167 vs ZZ-PQK on So2Sat" },
+        { "label": "significance", "value": "Holm-corrected Wilcoxon, p = 0.0078" },
+        { "label": "scale", "value": "n = 16 qubits, N = 10,000" },
+        { "label": "robustness", "value": "gap stable under depolarising noise" }
+      ],
+      "caveat": "No quantum-advantage claim is made: tuned classical RBF-SVM ties or leads on every dataset tested. The within-quantum architectural gap is the contribution — reported honestly, consistent with current concentration theory.",
+      "interactive": "Swap the feature map to compare kernel families."
+    },
+    {
+      "id": "fake-news-paper",
+      "title": "Fake News Detection via Multi-Feature NLP and Speaker Credibility",
+      "status": "Submitted · 2024",
+      "repo": "https://github.com/prathameshkadam130404/Fake_News_Detection_App",
+      "abstract": "XGBoost classifier on the LIAR benchmark, fusing TF-IDF text features with 27 handcrafted credibility features derived from speaker history and metadata."
+    }
+  ],
+  "experience": [
+    {
+      "when": "2023",
+      "what": "Software Development Intern — ProAzure Pvt. Ltd.",
+      "detail": "3+ core features in Java/XML (−30% reported UI bugs); resolved 15+ performance bottlenecks (−20% load time); prototype delivered ahead of schedule in a 4-person agile team."
+    }
+  ],
+  "education": [
+    { "when": "2023–26", "what": "B.Tech, AI & Data Science — AISSMS IOIT, Pune", "detail": "CGPA 8.26" },
+    { "when": "2020–23", "what": "Diploma, Computer Engineering — JSPM, Pune", "detail": "88.69%" }
+  ],
+  "certifications": [
+    {
+      "when": "2026",
+      "what": "AI-900 Azure AI Fundamentals — Microsoft",
+      "detail": "Score 929 / 1000",
+      "url": "https://learn.microsoft.com/api/credentials/share/en-us/PrathameshKadam-9355/C89414425C9C3F7F?sharingId=5AFA7C2BA11DCFD6"
+    },
+    { "when": "2023", "what": "Python Programming Certificate — MKCL", "detail": "Score 97 / 100" }
+  ],
+  "skills": {
+    "Languages": ["Python", "SQL", "Java"],
+    "ML / DL": ["TensorFlow", "scikit-learn", "XGBoost", "OpenCV", "NumPy", "Pandas", "computer vision", "NLP", "feature engineering", "model evaluation"],
+    "GenAI / LLMs": ["LangChain", "LangGraph", "RAG", "embeddings", "FAISS", "Chroma", "RAGAS", "multi-agent systems", "prompt engineering", "Gemini API"],
+    "MLOps / Backend": ["FastAPI", "Docker", "MLflow", "DVC", "CI/CD", "GitHub Actions", "Spring Boot", "gRPC", "Redis", "PostgreSQL", "MySQL", "Streamlit"]
+  },
+  "figures": [
+    { "value": 8.26, "decimals": 2, "caption": "CGPA, B.Tech AI & DS" },
+    { "value": 100, "suffix": "%", "caption": "retrieval hit@5, ACR" },
+    { "value": 0.993, "decimals": 3, "caption": "R², C-MAPSS RUL model" },
+    { "value": 2, "caption": "papers authored" }
+  ]
+}

@@ -1,0 +1,120 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import profile from '../data/profile.json';
+import { base, href } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** A 3D world page: it sets its own type (slot "head"), so the site's body face is not preloaded. */
+  world?: boolean;
+}
+const { title, description, world = false } = Astro.props;
+const { contact } = profile;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload={!world} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <!-- Shared filters: inked edges, pencil grain, painted wash edges -->
+    <svg class="visually-hidden" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <filter id="rough-edge" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="pencil-grain" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="3" result="g" />
+          <feDisplacementMap in="SourceGraphic" in2="g" scale="1.6" result="d" />
+          <feComposite in="d" in2="g" operator="in" result="speckle" />
+          <feMerge><feMergeNode in="d" /><feMergeNode in="speckle" /></feMerge>
+        </filter>
+        <filter id="paint-edge" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="4" seed="11" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="B" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="bristle" />
+          <feColorMatrix in="bristle" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" result="mask" />
+          <feComposite in="d" in2="mask" operator="in" />
+        </filter>
+      </defs>
+    </svg>
+
+    <header class="masthead">
+      <nav class="page masthead-inner" aria-label="Primary">
+        <a class="masthead-name" href={base}>Prathamesh Kadam</a>
+        <ul role="list">
+          <li><a href={href('#work')}>Work</a></li>
+          <li><a href={href('#research')}>Research</a></li>
+          <li><a href={href('#about')}>About</a></li>
+          <li><a href={href('#contact')}>Contact</a></li>
+          <li><a href={contact.github} rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>
+
+<style>
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in oklab, var(--pulp) 88%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--edge);
+  }
+  .masthead-inner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.55rem;
+    font-family: var(--font-label);
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+  .masthead-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  ul a { text-decoration: none; }
+  ul a:hover { text-decoration: underline; text-decoration-color: var(--yellow); }
+  main:focus { outline: none; }
+  @media (max-width: 520px) {
+    .masthead-inner { flex-direction: column; gap: 0.2rem; align-items: flex-start; }
+  }
+</style>

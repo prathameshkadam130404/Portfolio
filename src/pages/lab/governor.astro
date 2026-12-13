@@ -1,0 +1,305 @@
+---
+/**
+ * Governor journey: the night line (docs/3D-JOURNEYS.md section 16). Opened from the contents page.
+ * Every card's "what it does" line is taken from the project's summary, metrics, note and bands in
+ * profile.json; the "what you are looking at" line maps the picture to the mechanism.
+ */
+import { Font } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import '../../styles/journey.css';
+
+const p = profile.projects.find((x) => x.id === 'governor')!;
+const metric = (label: string) => p.metrics.find((m) => m.label === label)!.value;
+const pad = (n: number) => String(n).padStart(2, '0');
+const bands = p.bands!;
+const [econ, wind, check] = bands.slice(1).map((b) => b.from);
+const thresholds = [econ, wind, check].map((v) => v / 100);
+const lamp = ['clear', 'caution', 'caution', 'danger'];
+const aspect = ['green', 'double yellow', 'single yellow', 'red'];
+/** One short line per band for the comic tags: the order's own words, cut to its first clause. */
+const bandSub = ['work normally', 'spend deliberately', 'finish the unit in hand', 'stop cleanly'];
+
+const STAGES = [
+  {
+    label: 'In the dark',
+    sub: 'the context window',
+    desc: 'The model can see its context window but never the subscription quota clock.',
+    see: 'The train is the model at work. Its headlamp lights a short stretch of line, the context window, and nothing else: the clock it is running against lies out there in the dark.',
+  },
+  {
+    label: 'The gauge',
+    sub: 'a budget line, every turn',
+    desc: 'Governor puts the gauge in front of the model: a budget line injected every turn.',
+    see: 'The quota clock is scraped out of the dark, and the line runs once round its rim. How far round the train has come is the quota used; the hand counts down to the reset.',
+  },
+  {
+    label: 'The signal',
+    sub: 'a policy band',
+    desc: `Each budget line carries a policy band. By default the bands start at ${econ}, ${wind} and ${check}% of the 5-hour quota.`,
+    see: `Every turn the train passes a signal, and the signal shows the band: ${bands.map((b, i) => `${aspect[i]} ${b.name}`).join(', ')}. Switch the band to see the order it gives.`,
+  },
+  {
+    label: 'The forecast',
+    sub: 'burn-rate regression',
+    desc: `The band is forecast, not only read: in validation it ${metric('forecast').replace(' — ', ', ')}.`,
+    see: `The dashed hand marks when this burn would run the quota dry, before the reset. So the signal at 67% already shows double yellow, ahead of the ${econ}% mark. The tunnel has no signal in it: no hook point exists mid-generation.`,
+  },
+  {
+    label: 'The coaches',
+    sub: 'subagents',
+    desc: `Coverage: ${metric('coverage')}.`,
+    see: 'Coaches are coupled on behind the engine: the subagents it sends out. Each repeats the band on its roof, so the whole train slows together.',
+  },
+  {
+    label: 'The register',
+    sub: 'a durability layer',
+    desc: 'A durability layer journals all work to disk and auto-checkpoints.',
+    see: 'In the signal box the register is kept. Every turn is entered in the book as it happens, so nothing depends on being remembered.',
+  },
+  {
+    label: 'Cutoff and resume',
+    sub: 'one turn, not the session',
+    desc: 'A hard mid-task cutoff costs one turn instead of the session.',
+    see: 'At red the train stops cleanly at the signal and the last entry is boxed: the checkpoint. The hand reaches the reset, the signal clears, and the train goes on from the line in the book.',
+  },
+];
+const railLabels = ['Dark', 'Gauge', 'Signal', 'Forecast', 'Coaches', 'Register', 'Resume'];
+
+/** Comic name tags on the objects: a name and one short line, never a sentence. */
+const TAGS = [
+  { id: 'context', name: 'Context window', sub: 'all the model can see' },
+  { id: 'clock', name: 'Quota clock', sub: '5-hour window' },
+  { id: 'signal', name: 'Budget line', sub: 'every turn' },
+  ...bands.map((b, i) => ({ id: `b${i}`, name: b.name, sub: bandSub[i] })),
+  { id: 'tunnel', name: 'No hook point', sub: 'mid-generation' },
+  { id: 'early', name: 'ECONOMY at 67%', sub: 'below threshold' },
+  { id: 'dry', name: 'Dry before the reset', sub: 'burn-rate forecast' },
+  { id: 'coaches', name: 'Subagents', sub: 'inherit the budget' },
+  { id: 'register', name: 'Journal', sub: 'all work to disk' },
+  { id: 'checkpoint', name: 'CHECKPOINT', sub: 'stop cleanly' },
+  { id: 'resume', name: 'Resume', sub: 'one turn lost, not the session' },
+  // the closing: the four bands as a key round the clock
+  ...bands.map((b, i) => ({ id: `k${i}`, name: b.name, sub: i === 0 ? `below ${econ}%` : `from ${b.from}%` })),
+];
+---
+
+<Base title={`${p.title.split(' — ')[0]}: a signal line at night · Prathamesh Kadam`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
+  <Font slot="head" cssVariable="--font-gov" preload />
+  <Font slot="head" cssVariable="--font-gov-cond" preload />
+  <section class="jr opening governor" aria-labelledby="governor-title">
+    <p class="kicker">Project 03 <span aria-hidden="true">/</span> {p.year}</p>
+    <h1 id="governor-title">{p.title}</h1>
+    <p class="summary">{p.summary}</p>
+    <p class="how">
+      Below, a train runs at night once round the face of the quota clock. Ride it from the dark to the reset, and pick
+      the band the signal shows.
+    </p>
+  </section>
+
+  <section
+    class="jr journey governor"
+    data-journey
+    data-thresholds={JSON.stringify(thresholds)}
+    aria-label={`${p.title}: the loop, step by step`}
+  >
+    <div class="stage">
+      <div class="view">
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="tags" data-tags aria-hidden="true">
+          {
+            TAGS.map((t) => (
+              <div class="tag" data-tag={t.id}>
+                <i class="tag-dot" />
+                <i class="tag-line" />
+                <span class="tag-box">
+                  <b>{t.name}</b>
+                  {t.sub && <small>{t.sub}</small>}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="The loop, step by step">
+        <ol role="list">
+          {
+            railLabels.map((label, i) => (
+              <li>
+                <button type="button" data-rail={i}>
+                  <span class="rail-n">{pad(i + 1)}</span>
+                  <span class="rail-label">{label}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <ol class="cards" role="list" aria-live="polite">
+        {
+          STAGES.map((s, i) => (
+            <li class="card" data-card={i}>
+              <p class="card-step">{pad(i + 1)} of 07</p>
+              <h2 class="card-title">
+                {s.label}
+                <span class="card-sub"> {s.sub}</span>
+              </h2>
+              <p class="card-desc">{s.desc}</p>
+              <p class="card-see">{s.see}</p>
+              {i === 2 && (
+                <fieldset class="control" data-bands>
+                  <legend>Which band is the line in?</legend>
+                  <div class="control-options">
+                    {bands.map((b, k) => (
+                      <label data-lamp={lamp[k]}>
+                        <input type="radio" name="governor-band" value={k} checked={k === 1} />
+                        <span>{b.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {bands.map((b, k) => (
+                    <p class="control-status" data-status={k}>
+                      <span class="print-only">{b.name}: </span>
+                      {b.order}
+                    </p>
+                  ))}
+                </fieldset>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="jr closing governor" aria-labelledby="governor-results">
+    <h2 id="governor-results">What it measured</h2>
+    <dl class="metrics">
+      {
+        p.metrics.map((m) => (
+          <div>
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="limits">{p.note}</p>
+    <p class="note">
+      Illustration: the line, the train and the signal box are drawings. The signals stand at the default 5-hour thresholds
+      ({econ}, {wind} and {check}%); the burn, the hand's times and the register's entries are drawn, not measured. The lamps
+      follow a four-aspect railway signal.
+    </p>
+    <p class="stack">{p.stack.join(' · ')}</p>
+    <p><a href={p.repo} rel="noopener noreferrer">The code, on GitHub</a></p>
+  </section>
+</Base>
+
+<style>
+  /* night: a mezzotint plate, lit only by the lamps; paper for type, the lamp colours only where a lamp is */
+  .governor {
+    --void: #0b0f11;
+    --chalk: #d8d0bc;
+    --accent: #d8d0bc;
+    --accent-soft: #e6dcc3;
+    --done: #8d958f;
+    --clear: #35d6a0;
+    --caution: #f7b538;
+    --danger: #ef4b3f;
+  }
+  .governor :global(.tag-dot) {
+    background: #e6dcc3;
+    box-shadow: 0 0 0 2px #0b0f11;
+  }
+  .governor :global(.tag-line) {
+    background: #e6dcc3;
+    box-shadow: 0 1px 0 #0b0f11;
+  }
+  .governor :global(.tag-box) {
+    background: #e6dcc3;
+    color: #2b241d;
+    border-color: #0b0f11;
+    box-shadow: 3px 3px 0 #5e6b66;
+  }
+  .governor :global(.tag-box small) {
+    color: #5a5046;
+  }
+  .governor :global(.tag[data-tag='b0'] .tag-box),
+  .governor :global(.tag[data-tag='k0'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--clear);
+  }
+  .governor :global(.tag[data-tag='b1'] .tag-box),
+  .governor :global(.tag[data-tag='b2'] .tag-box),
+  .governor :global(.tag[data-tag='k1'] .tag-box),
+  .governor :global(.tag[data-tag='k2'] .tag-box),
+  .governor :global(.tag[data-tag='early'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--caution);
+  }
+  .governor :global(.tag[data-tag='b3'] .tag-box),
+  .governor :global(.tag[data-tag='k3'] .tag-box),
+  .governor :global(.tag[data-tag='checkpoint'] .tag-box) {
+    box-shadow: 3px 3px 0 var(--danger);
+  }
+  /* the chosen band is ringed in its own lamp colour */
+  .governor :global(.control-options input:checked + span) {
+    border-color: var(--lamp);
+    color: var(--chalk);
+  }
+  .governor :global(.control-options label[data-lamp='clear']) {
+    --lamp: var(--clear);
+  }
+  .governor :global(.control-options label[data-lamp='caution']) {
+    --lamp: var(--caution);
+  }
+  .governor :global(.control-options label[data-lamp='danger']) {
+    --lamp: var(--danger);
+  }
+  .governor :global(.rail) {
+    padding: 0.6rem 0.75rem;
+    background: color-mix(in srgb, var(--void) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chalk) 18%, transparent);
+  }
+  .governor.closing .limits {
+    color: color-mix(in srgb, var(--chalk) 78%, transparent);
+  }
+  .governor.closing .note {
+    color: color-mix(in srgb, var(--chalk) 70%, transparent);
+    border-left-color: var(--caution);
+  }
+</style>
+
+<script>
+  import { mountJourney } from '../../lab/journey/page';
+  import { createJourney, stillAt, type Band } from '../../lab/governor/journey';
+
+  const section = document.querySelector<HTMLElement>('[data-journey]');
+  if (section) {
+    const radios = [...section.querySelectorAll<HTMLInputElement>('input[name="governor-band"]')];
+    const statuses = [...section.querySelectorAll<HTMLElement>('[data-status]')];
+    const thresholds = JSON.parse(section.dataset.thresholds ?? '[0.7,0.9,0.97]') as [number, number, number];
+    let band = Number(radios.find((r) => r.checked)?.value ?? 1) as Band;
+
+    const page = mountJourney({
+      section,
+      name: 'governor',
+      stillAt,
+      printStage: 7, // the closing: every signal lit with its band, round the clock, as a map
+      lastCard: 6,
+      onShow: () => {
+        for (const s of statuses) s.classList.toggle('is-chosen', Number(s.dataset.status) === band);
+      },
+      create: ({ canvas, tags, onStage }) =>
+        createJourney({ canvas, band, thresholds, tags, onState: (st) => onStage(st.stage) }),
+    });
+    for (const r of radios) {
+      r.addEventListener('change', async () => {
+        if (!r.checked) return;
+        band = Number(r.value) as Band;
+        (await page.ready)?.setBand(band);
+        page.refresh();
+      });
+    }
+  }
+</script>
