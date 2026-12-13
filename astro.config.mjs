@@ -9,13 +9,19 @@ export default defineConfig({
   // Fonts are downloaded at build time and served from this site (no runtime Google requests).
   fonts: [
     {
-      // One family with an optical-size axis: display cut at large sizes, text cut for labels.
-      provider: fontProviders.google(),
-      name: 'Big Shoulders',
+      // Bluu Next (Jean-Baptiste Morizot, Velvetyne, SIL OFL 1.1; licence beside the files): a heavy,
+      // inky serif for heads only. It ships one weight, so every weight the CSS asks for maps to it
+      // and the browser never fakes a bolder one. Labels and small type use the body face.
+      provider: fontProviders.local(),
+      name: 'Bluu Next',
       cssVariable: '--font-display',
-      weights: ['400 900'],
-      styles: ['normal'],
-      fallbacks: ['Impact', 'Arial Narrow', 'sans-serif'],
+      fallbacks: ['Georgia', 'serif'],
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/bluu-next/BluuNext-Bold.woff2'], weight: '100 900', style: 'normal' },
+          { src: ['./src/assets/fonts/bluu-next/BluuNext-BoldItalic.woff2'], weight: '100 900', style: 'italic' },
+        ],
+      },
     },
     {
       provider: fontProviders.google(),

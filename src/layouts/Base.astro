@@ -116,5 +116,7 @@ const { contact } = profile;
   main:focus { outline: none; }
   @media (max-width: 520px) {
     .masthead-inner { flex-direction: column; gap: 0.2rem; align-items: flex-start; }
+    /* the five links hold one line on a 375px phone; narrower, the list wraps whole links */
+    ul { gap: 0.3rem 0.75rem; font-size: 0.9rem; }
   }
 </style>

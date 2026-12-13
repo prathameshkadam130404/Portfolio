@@ -22,10 +22,20 @@
   --magenta: #e6458c;
   --yellow: #ffb547;
 
-  /* Type: --font-display (Big Shoulders, optical-size axis) and --font-body (Literata)
-     are defined by Astro's <Font> components in Base.astro. Labels use the same family;
-     font-optical-sizing picks the text cut at small sizes. */
-  --font-label: var(--font-display);
+  /* The cover title's inks (art/blender/scripts/cover_title.py): the cover's other pieces print
+     in the same inks, so the title and the page are one sheet */
+  --title-face: #ffd27a;  /* the letters' face, and the caption box */
+  --title-foot: #ff7a3d;  /* the dot screen up from the foot */
+  --title-side: #e6458c;  /* the cut sides: same as the magenta plate */
+  --keyline: #0b0a0c;     /* the ink line and the outer keyline */
+  --bone: #f3efe4;        /* the bone keyline round the title, and inset panels */
+  --plate-x: 7px;         /* the cyan shadow plate's offset as it prints under the title at desktop size */
+  --plate-y: 8px;
+
+  /* Type: --font-display (Bluu Next, heads only) and --font-body (Literata)
+     are defined by Astro's <Font> components in Base.astro. Labels, nav and small type
+     take the body face: a heavy display serif at label size is a costume. */
+  --font-label: var(--font-body);
 
   --step--1: clamp(0.88rem, 0.84rem + 0.2vw, 0.98rem);
   --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);

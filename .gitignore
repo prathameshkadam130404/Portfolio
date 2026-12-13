@@ -34,3 +34,6 @@ docs/
 __pycache__/
 *.pyc
 art/blender/*-raw.glb
+
+# raw Blender renders: rebuilt by art/blender/scripts/cover_title.py, the web copies live in public/cover
+art/blender/renders/

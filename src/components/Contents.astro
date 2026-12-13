@@ -32,7 +32,6 @@ const issues = profile.projects.map((p, i) => {
 
 <section class="contents page" id="work" aria-labelledby="work-title" tabindex="-1">
   <header class="contents-head">
-    <p class="kicker label">Contents</p>
     <h2 id="work-title" class="contents-title">Work</h2>
     <p class="contents-note">
       Seven systems, each shipped with a way to measure it. Each one opens into a world of its own, built from what the system does: walk
@@ -90,18 +89,12 @@ const issues = profile.projects.map((p, i) => {
     align-items: end;
     gap: 0.4rem 2.25rem;
   }
-  .kicker {
-    grid-column: 1 / -1;
-    color: var(--yellow);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-  }
   .contents-title {
     font-family: var(--font-display);
     font-weight: 900;
     font-size: var(--step-4);
-    line-height: 0.82;
-    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: -0.01em;
   }
   .contents-note {
     max-width: 50ch;
@@ -170,8 +163,7 @@ const issues = profile.projects.map((p, i) => {
 
   .issue-world {
     color: color-mix(in srgb, var(--glow) 55%, var(--ink));
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0;
     padding-right: 5.5rem;
   }
   .issue-title {
@@ -221,8 +213,7 @@ const issues = profile.projects.map((p, i) => {
   }
   .figure-label {
     color: var(--ink-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
   }
   .issue-links {
     display: flex;
@@ -268,8 +259,7 @@ const issues = profile.projects.map((p, i) => {
     position: relative;
     z-index: 2;
     color: var(--ink-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
   }
   .source:hover { color: var(--ink); }
 

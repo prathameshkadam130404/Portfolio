@@ -28,7 +28,6 @@ const plates = ['c', 'm', 'y', 'k'];
 
 <section class="research page" id="research" aria-labelledby="research-title" tabindex="-1">
   <header class="sec-head">
-    <p class="kicker label">Research</p>
     <h2 id="research-title" class="sec-title">Papers</h2>
   </header>
   <ol class="papers" role="list">
@@ -51,7 +50,6 @@ const plates = ['c', 'm', 'y', 'k'];
 
 <section class="about page" id="about" aria-labelledby="about-title" tabindex="-1">
   <header class="sec-head">
-    <p class="kicker label">About</p>
     <h2 id="about-title" class="sec-title">The letters page</h2>
     <p class="sec-note">{person.role}, {person.location}.</p>
   </header>
@@ -125,7 +123,6 @@ const plates = ['c', 'm', 'y', 'k'];
 <section class="backcover" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <span class="dotglow backcover-glow" aria-hidden="true"></span>
   <div class="page backcover-grid">
-    <p class="kicker label">Contact</p>
     <h2 id="contact-title" class="sign-off">
       <span class="visually-hidden">Write to me</span>
       <span class="plates" aria-hidden="true">
@@ -146,9 +143,6 @@ const plates = ['c', 'm', 'y', 'k'];
       }
     </ul>
   </div>
-  <footer class="page colophon label">
-    Set in Big Shoulders and Literata; each world in its own face. Models made in Blender, run with three.js and Astro.
-  </footer>
 </section>
 
 <style>
@@ -173,18 +167,12 @@ const plates = ['c', 'm', 'y', 'k'];
     align-items: end;
     gap: 0.4rem 2.25rem;
   }
-  .kicker {
-    grid-column: 1 / -1;
-    color: var(--yellow);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-  }
   .sec-title {
     font-family: var(--font-display);
     font-weight: 900;
     font-size: var(--step-3);
-    line-height: 0.86;
-    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: -0.01em;
   }
   .sec-note { color: var(--ink-soft); }
 
@@ -249,8 +237,7 @@ const plates = ['c', 'm', 'y', 'k'];
   }
   .note-status {
     color: color-mix(in srgb, var(--yellow) 60%, var(--ink));
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
   }
   .note-title {
     font-family: var(--font-studio-text), var(--font-body);
@@ -270,8 +257,7 @@ const plates = ['c', 'm', 'y', 'k'];
   .enter:focus-visible { outline-offset: 4px; }
   .source {
     color: var(--ink-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
   }
   .source:hover { color: var(--ink); }
 
@@ -285,8 +271,7 @@ const plates = ['c', 'm', 'y', 'k'];
   .tools { grid-column: span 5; display: grid; gap: 1.1rem; align-content: start; }
   .col-head {
     color: var(--yellow);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--edge);
   }
@@ -304,8 +289,7 @@ const plates = ['c', 'm', 'y', 'k'];
   .tool-group { display: grid; gap: 0.2rem; }
   .tool-group h4 {
     color: var(--ink);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0;
   }
   .tool-group p { color: var(--ink-soft); font-weight: 360; line-height: 1.55; }
 
@@ -338,9 +322,8 @@ const plates = ['c', 'm', 'y', 'k'];
     font-family: var(--font-display);
     font-weight: 900;
     font-size: clamp(3rem, 1.5rem + 8vw, 10rem);
-    line-height: 0.84;
-    text-transform: uppercase;
-    letter-spacing: -0.005em;
+    line-height: 1;
+    letter-spacing: -0.01em;
   }
   /* resting just off register, never over 2px (docs 19.2) */
   .sign-off .plate-c { --dx: calc(min(0.03em, 2px) * -1); --dy: 0px; }
@@ -375,8 +358,7 @@ const plates = ['c', 'm', 'y', 'k'];
   .stamp-github { --stamp: var(--magenta); }
   .stamp-phone { --stamp: var(--phosphor); }
   .stamp-label {
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0;
     color: color-mix(in srgb, var(--pulp) 70%, var(--ink));
   }
   .stamp-value {
@@ -390,14 +372,6 @@ const plates = ['c', 'm', 'y', 'k'];
   :global(html.motion) .stamp:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--stamp, var(--yellow)); }
   .stamp:focus-visible { outline-offset: 5px; }
 
-  .colophon {
-    position: relative;
-    z-index: 1;
-    margin-top: clamp(3rem, 7vw, 5.5rem);
-    padding-top: 1rem;
-    border-top: 1px solid var(--edge);
-    color: var(--ink-soft);
-  }
 
   @media (max-width: 1000px) {
     .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
