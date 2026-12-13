@@ -8,6 +8,7 @@
  */
 import profile from '../data/profile.json';
 import { href } from '../lib/url';
+import Door from './Door.astro';
 
 const { person, contact, experience, education, certifications, skills } = profile;
 const firstSentence = (s: string) => s.split(/(?<=[.?])\s/)[0];
@@ -31,12 +32,12 @@ const plates = ['c', 'm', 'y', 'k'];
     <h2 id="research-title" class="sec-title">Papers</h2>
   </header>
   <ol class="papers" role="list">
-    <li class="chart-plate">
+    <li data-door-host class="chart-plate">
       <p class="chart-status label">{rho.status}</p>
       <h3 class="chart-title">{rho.title}</h3>
       <p class="chart-lead">{firstSentence(rho.abstract)}</p>
       <p class="chart-links">
-        <a class="enter" href={href('lab/paper/')}>Survey the chart<span class="visually-hidden">: {rho.title}</span></a>
+        <a class="enter" href={href('lab/paper/')}><Door label="Survey the chart" /><span class="visually-hidden">: {rho.title}</span></a>
       </p>
     </li>
     <li class="paper-note panel">
@@ -228,10 +229,16 @@ const plates = ['c', 'm', 'y', 'k'];
     font-size: var(--step-0);
     line-height: 1.55;
   }
-  .chart-plate .enter {
-    background: #1f1c19;
-    color: #f3efe4;
-    box-shadow: 3px 3px 0 #a9cbd6;
+  /* the chart's door: an engraver's dark tag, slipping into the chart's own washes (ochre, blue) */
+  .chart-plate {
+    --door-face: #1f1c19;
+    --door-ink: #f3efe4;
+    --door-glow: #a9cbd6;
+    --door-p1: #d9c084;
+    --door-p2: #5f8fa3;
+    --door-band-ink: #1f1c19;
+    --door-cycle: 6.6s;
+    --door-delay: -2.7s;
   }
   .paper-note {
     grid-column: span 5;
@@ -258,17 +265,9 @@ const plates = ['c', 'm', 'y', 'k'];
 
   .enter {
     display: inline-block;
-    background: var(--ink);
-    color: var(--pulp);
-    padding: 0.45em 0.85em 0.4em;
-    font-family: var(--font-label);
-    font-weight: 700;
-    font-size: var(--step--1);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     text-decoration: none;
-    box-shadow: 3px 3px 0 var(--yellow);
   }
+  .enter:focus-visible { outline-offset: 4px; }
   .source {
     color: var(--ink-soft);
     text-transform: uppercase;

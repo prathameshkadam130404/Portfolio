@@ -129,6 +129,9 @@ a:hover { text-decoration-color: var(--yellow); }
   isolation: isolate;
   mix-blend-mode: screen;
   overflow: hidden;
+  /* fade the box out before its edge: the blended group renders a shade apart from what is under it,
+     so a hard edge showed as a faint rule across the panel; the dots never reach this far anyway */
+  mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
 }
 .dotglow::before,
 .dotglow::after {

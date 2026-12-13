@@ -8,6 +8,7 @@
  */
 import profile from '../data/profile.json';
 import { href } from '../lib/url';
+import Door from './Door.astro';
 
 type World = { key: string; path: string; name: string; enter: string };
 const studio: World = { key: 'studio', path: 'lab/studio/', name: 'The night studio', enter: 'Walk through the studio' };
@@ -42,7 +43,7 @@ const issues = profile.projects.map((p, i) => {
   <ol class="issues" role="list">
     {
       issues.map((p) => (
-        <li class:list={['issue', 'panel', `issue-${p.id}`, `world-${p.world.key}`]}>
+        <li class:list={['issue', 'panel', `issue-${p.id}`, `world-${p.world.key}`]} data-door-host>
           <span class="dotglow issue-glow" aria-hidden="true" />
           <p class="issue-no" aria-hidden="true">
             {p.n}
@@ -63,7 +64,7 @@ const issues = profile.projects.map((p, i) => {
           )}
           <p class="issue-links">
             <a class="enter" href={href(p.world.path)}>
-              {p.world.enter}
+              <Door label={p.world.enter} />
               <span class="visually-hidden">: {p.name}</span>
             </a>
             <a class="source label" href={p.repo} rel="noopener noreferrer">
@@ -232,20 +233,27 @@ const issues = profile.projects.map((p, i) => {
   .issue-figure + .issue-links { margin-top: 0; }
   .issue:not(:has(.issue-figure)) .issue-links { margin-top: auto; }
 
-  /* the door: a bone tag with the world's light under it; the whole panel opens the world */
+  /* the door: a bone tag with the world's light under it, slipping between worlds in that world's
+     colours (Door.astro); the whole panel opens the world */
   .enter {
     display: inline-block;
-    background: var(--ink);
-    color: var(--pulp);
-    padding: 0.45em 0.85em 0.4em;
-    font-family: var(--font-label);
-    font-weight: 700;
-    font-size: var(--step--1);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     text-decoration: none;
-    box-shadow: 3px 3px 0 var(--glow);
   }
+  .issue {
+    --door-glow: var(--glow);
+    --door-p1: var(--p1);
+    --door-p2: var(--p2);
+  }
+  /* the signal line has no cyan plate: its door slips into the signal's caution and danger aspects */
+  .world-governor { --door-p1: #f7b538; --door-p2: #ef4b3f; }
+  /* each door on its own beat, so they never slip together */
+  .issue:nth-child(1) { --door-cycle: 5.6s; --door-delay: -0.4s; }
+  .issue:nth-child(2) { --door-cycle: 6.8s; --door-delay: -3.9s; }
+  .issue:nth-child(3) { --door-cycle: 6.2s; --door-delay: -2.2s; }
+  .issue:nth-child(4) { --door-cycle: 5.9s; --door-delay: -4.8s; }
+  .issue:nth-child(5) { --door-cycle: 7.1s; --door-delay: -1.3s; }
+  .issue:nth-child(6) { --door-cycle: 6.5s; --door-delay: -5.6s; }
+  .issue:nth-child(7) { --door-cycle: 5.4s; --door-delay: -3.1s; }
   .enter::after {
     content: '';
     position: absolute;
