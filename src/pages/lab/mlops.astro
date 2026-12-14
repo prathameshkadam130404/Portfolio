@@ -90,7 +90,7 @@ const TAGS = [
 const interactive = p.interactive!.replace(/^Drift slider: as/, 'As');
 ---
 
-<Base title={`${p.title}: an engine, cut away · Prathamesh Kadam`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
+<Base title={`${p.title}: an engine, cut away · ${profile.person.shortName}`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
   <Font slot="head" cssVariable="--font-mlops" preload={[{ style: 'normal' }]} />
   <Font slot="head" cssVariable="--font-mlops-mono" preload />
   <section class="jr opening mlops" aria-labelledby="mlops-title">

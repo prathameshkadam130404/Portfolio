@@ -1,0 +1,732 @@
+/* The desk fills the viewport. All printed projects remain ordinary links in the index. */
+:root {
+  --cream: #fff2dc;
+  --signal: #ff9464;
+  --type: var(--font-gateway-text), Arial, sans-serif;
+}
+body {
+  background: #10141c;
+  color: var(--cream);
+  font: 500 clamp(16px, 1.18vw, 20px)/1.5 var(--type);
+}
+[hidden] {
+  display: none !important;
+}
+button,
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+a:hover,
+button:hover,
+summary:hover {
+  color: var(--signal);
+}
+h1,
+h2,
+h3 {
+  font:
+    700 clamp(2.4rem, 4.25vw, 6rem)/1.03 var(--font-display),
+    Georgia,
+    serif;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+h3 {
+  font-size: clamp(1.36rem, 1.86vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.workroom,
+.workroom canvas,
+.workroom picture,
+.workroom img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.workroom {
+  isolation: isolate;
+}
+.workroom img {
+  object-fit: cover;
+}
+/* Use the same focal points as the projected sheet links. */
+.workroom img.focused {
+  object-position: 69.5% 50%;
+}
+@media (max-width: 760px) {
+  .workroom img.focused {
+    object-position: 50% 33.25%;
+  }
+}
+.workroom canvas,
+.live .workroom picture {
+  visibility: hidden;
+}
+.live .workroom canvas {
+  visibility: visible;
+}
+main,
+[data-shot] {
+  position: relative;
+}
+[data-shot] {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 6.5rem 0 4rem;
+  scroll-margin: 0;
+}
+#cover {
+  align-items: end;
+  padding: 0;
+  min-height: 100svh;
+}
+.off-cover .signature:not(:focus-within) {
+  visibility: hidden;
+}
+.signature > div,
+.signature .tour {
+  background: #0b1320f2;
+  padding: 0.7rem 1rem;
+}
+.signature {
+  z-index: 2;
+  pointer-events: none;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  width: 100%;
+  padding: 0 4.75vw 3.9svh;
+}
+h1 {
+  font-size: clamp(1.6rem, 2.7vw, 3.2rem);
+  text-shadow: 0 3px 11px #0e0c15;
+}
+.signature p {
+  margin-top: 0.42rem;
+  font-size: clamp(15px, 1.15vw, 19px);
+}
+.signature p span {
+  color: #e7d0b5;
+}
+.tour,
+.point-at {
+  font:
+    600 clamp(17px, 1.5vw, 25px)/1.4 var(--font-studio),
+    var(--type);
+  color: #ffd4a2;
+}
+.tour {
+  pointer-events: auto;
+  border-bottom: 2px solid var(--signal);
+  transform: rotate(-3deg);
+  margin-bottom: 1rem;
+}
+.tour span {
+  margin-left: 0.55rem;
+}
+.point-at {
+  position: fixed;
+  z-index: 3;
+  background: #ffe4b7;
+  color: #7e281d;
+  box-shadow: 0 4px 12px #0005;
+  padding: 0.35rem 0.75rem;
+  pointer-events: none;
+  font-size: 1.02rem;
+  transform: rotate(-2deg);
+}
+.compass-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 12;
+  background: #0b111cee;
+  border-bottom: 1px solid #ffcf9526;
+  padding: 0 4.75vw;
+}
+.compass-bar nav,
+.compass-bar ul,
+.nav-end,
+.links,
+.stepper,
+#index header {
+  display: flex;
+  align-items: center;
+}
+.compass-bar nav,
+#index header {
+  justify-content: space-between;
+  min-height: clamp(54px, 7svh, 68px);
+  gap: 1.5rem;
+}
+.compass-bar ul,
+.nav-end {
+  padding: 0;
+  list-style: none;
+  gap: clamp(1rem, 2.45vw, 3rem);
+}
+.compass-bar a,
+.compass-bar button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  text-shadow: 0 2px 6px #000;
+}
+.compass-bar .wordmark {
+  font:
+    700 clamp(1.08rem, 1.68vw, 1.55rem)/1.1 var(--font-display),
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  text-shadow:
+    -1px 0 #348b9b,
+    1px 1px #aa3430;
+}
+.compass-bar [aria-current] {
+  box-shadow: inset 0 -2px var(--signal);
+}
+.nav-end #pause {
+  font-size: 0.87rem;
+}
+.nav-end {
+  gap: 1.2rem;
+}
+#sound[aria-pressed='true'] .mute {
+  display: none;
+}
+.stop + .stop,
+#research,
+#about,
+#contact {
+  margin-top: 12svh;
+}
+.spread {
+  width: min(36vw, 38rem);
+  margin-left: 3.4vw;
+  padding: clamp(1rem, 1.8vw, 2rem);
+  background: #0b1320f5;
+  border-left: 2px solid #ce8457;
+  z-index: 2;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+.spread h2 {
+  margin-bottom: 1.3rem;
+}
+.spread > p,
+.portrait p,
+.desk > p {
+  font-size: clamp(1.1rem, 1.4vw, 1.5rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.stepper {
+  gap: 1.2rem;
+  margin: 0 0 1.2rem;
+  color: #ffd0ae;
+}
+.stepper a {
+  font-size: 1.6rem;
+  min-width: 30px;
+  line-height: 44px;
+}
+.stepper button,
+.mono {
+  font-size: 0.91rem;
+  letter-spacing: 0.025em;
+  color: #ffd0ae;
+}
+.stepper button {
+  min-height: 44px;
+  border-bottom: 1px solid #e8996988;
+}
+.links {
+  gap: 0.9rem 1.6rem;
+  flex-wrap: wrap;
+  margin: 1.8rem 0;
+}
+.action,
+.plain {
+  display: inline-block;
+  font-weight: 680;
+  padding: 0.55rem 0;
+  line-height: 1.45;
+}
+.action {
+  color: #ffbf89;
+  border-bottom: 2px solid var(--signal);
+  font-size: 1.15em;
+}
+.action span {
+  margin-left: 0.36rem;
+}
+.launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 1.1rem 0.75rem 0.9rem;
+  background: #ffdb9c;
+  color: #191c29;
+  box-shadow: 3px 4px #be473a;
+  border: 0;
+  font-size: clamp(1rem, 1.22vw, 1.24rem);
+  line-height: 1.22;
+}
+.launch svg {
+  flex: none;
+  color: #a43026;
+}
+.launch span {
+  margin: 0;
+}
+.launch small {
+  display: block;
+  font-size: 0.87rem;
+  font-weight: 550;
+  margin-top: 0.18rem;
+}
+.launch:is(:hover, :focus-visible) {
+  background: #fff0cd;
+  color: #121927;
+  box-shadow:
+    -3px -2px #4499a1,
+    4px 4px #d44041;
+}
+.launch:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 2px #d44041;
+}
+.plain {
+  font-size: 0.95rem;
+}
+.papers h3,
+.desk p,
+.portrait,
+.mail {
+  margin-bottom: 1.4rem;
+}
+.papers article > .mono {
+  margin-bottom: 0.6rem;
+}
+.papers article > .action,
+.desk > .plain {
+  margin-top: 1rem;
+}
+.papers > details > article {
+  padding: 0.8rem 0;
+}
+#contact .desk h2 {
+  margin-bottom: 1rem;
+}
+#index {
+  margin: auto;
+  border: 0;
+  color: var(--cream);
+  background: #101925;
+  max-height: 88svh;
+  max-width: min(90vw, 45rem);
+  width: 100%;
+  padding: 1.5rem 2.2rem 2rem;
+  overscroll-behavior: contain;
+}
+#index::backdrop {
+  background: #040714bb;
+}
+#index h2 {
+  font-size: 2rem;
+}
+#index ol {
+  padding: 0;
+}
+#index li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.1rem;
+  align-items: center;
+  border-top: 1px solid #fff4;
+  padding: 0.85rem 0;
+  line-height: 1.35;
+}
+#index li p {
+  color: #bec7d1;
+  font-size: 0.87rem;
+  margin-top: 0.25rem;
+}
+#index li span,
+#index li > a {
+  color: #ffc392;
+  font-size: 0.88rem;
+}
+#index li div a {
+  font-weight: 660;
+}
+details {
+  width: 100%;
+  border-top: 1px solid #d7e7ed42;
+}
+summary {
+  cursor: pointer;
+  font-weight: 620;
+  padding: 0.79rem 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: '+';
+  margin-left: auto;
+  color: var(--signal);
+}
+details[open] > summary:after {
+  content: '−';
+}
+details p {
+  padding-bottom: 1rem;
+  color: #e1e3e0;
+  overflow-wrap: anywhere;
+}
+summary span {
+  font-weight: 450;
+  color: #dbd4c6;
+}
+.trial {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.trial input {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 30px;
+  cursor: pointer;
+  accent-color: var(--signal);
+}
+.trial output {
+  color: #b7dfda;
+}
+
+.record ol,
+.examples,
+.desk ul {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+.layers,
+.papers > details,
+.record,
+.record h3 {
+  margin-top: 1.25rem;
+}
+.record h3 {
+  margin-bottom: 1.15rem;
+  font-size: 1.65rem;
+}
+.record li {
+  margin-bottom: 0.9rem;
+}
+.record a {
+  text-decoration: underline;
+}
+.desk h2 {
+  margin-bottom: 0.1rem;
+}
+.desk li a,
+.mail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.desk li a {
+  border-top: 1px solid #ffffff4d;
+  padding: 1rem 0;
+}
+.mail {
+  font-weight: 640;
+  font-size: clamp(1.05rem, 1.7vw, 2rem);
+  color: #ffc29f;
+}
+.mail button {
+  padding: 0.5rem;
+}
+.mail output {
+  font-size: 1rem;
+}
+.sheet-targets {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sheet-targets a {
+  pointer-events: all;
+}
+.sheet-targets a:not([data-visible]),
+.sheet-targets .rays {
+  display: none;
+}
+.sheet-targets a:is(:hover, :focus-visible) polygon {
+  stroke: #ffe8b5;
+  stroke-width: 2;
+}
+.sheet-targets a:is(:hover, :focus-visible) .rays {
+  display: block;
+}
+.sheet-targets a:is(:hover, :focus-visible) .play-ink {
+  fill: white;
+  filter: drop-shadow(-2px 0 #00add0) drop-shadow(2px 1px #e3314b);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.paused)
+    :is(.launch:is(:hover, :focus-visible) svg, .sheet-targets a:is(:hover, :focus-visible) .play-ink) {
+    animation: register 0.23s steps(3, end);
+  }
+  @keyframes register {
+    0% {
+      transform: translate(-3px, 1px);
+      filter: drop-shadow(4px -2px #ea3259);
+    }
+    48% {
+      transform: translate(3px, -1px);
+      filter: drop-shadow(-5px 1px #13bfc5);
+    }
+    100% {
+      transform: translate(0);
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body {
+    cursor:
+      url('./ink-arrow.svg') 3 2,
+      auto;
+  }
+  body.over-print,
+  a,
+  button,
+  summary {
+    cursor:
+      url('./ink-hand.svg') 11 3,
+      pointer;
+  }
+  .spread :is(p, h2, h3),
+  .signature > div {
+    cursor: text;
+  }
+}
+@media (max-width: 1000px) {
+  .spread {
+    width: 40vw;
+    margin-left: 1.5vw;
+  }
+  .spread h2 {
+    font-size: clamp(2.2rem, 4.45vw, 3.3rem);
+  }
+  .stepper {
+    gap: 0.6rem;
+  }
+  .links {
+    gap: 0.7rem 1rem;
+  }
+}
+@media (max-width: 760px) {
+  .compass-bar {
+    padding: 0 3vw;
+  }
+  .compass-bar nav {
+    gap: 0.55rem;
+  }
+  .compass-bar ul {
+    gap: clamp(0.52rem, 2.6vw, 1.25rem);
+  }
+  .compass-bar a,
+  .compass-bar button,
+  .nav-end #pause {
+    font-size: clamp(12px, 3.24vw, 15px);
+  }
+  .nav-end {
+    gap: 0.55rem;
+    max-width: 4.15rem;
+  }
+  #pause {
+    line-height: 1.12;
+  }
+  #sound {
+    display: none;
+  }
+  [data-shot] {
+    align-items: flex-start;
+    padding: 49svh 0 3rem;
+  }
+  .spread {
+    width: 94%;
+    margin: 0 auto;
+  }
+  .spread h2 {
+    margin-bottom: 0.8rem;
+  }
+  .spread > p,
+  .portrait p,
+  .desk > p {
+    font-size: 1.05rem;
+  }
+  .stepper {
+    gap: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  .links {
+    margin: 1.05rem 0;
+  }
+  .signature {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0 5.5vw 4svh;
+  }
+  .tour {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(1.55rem, 6vw, 2.2rem);
+  }
+  .signature p {
+    font-size: 0.9rem;
+  }
+  #index {
+    padding: 0.7rem 1.15rem;
+  }
+  #index li {
+    gap: 0.6rem;
+  }
+}
+@media (max-width: 490px) {
+  .compass-bar nav {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0;
+  }
+  .compass-bar .wordmark {
+    min-height: 35px;
+  }
+  .nav-end {
+    grid-area: 1 / 2;
+    max-width: none;
+    justify-content: end;
+  }
+  .nav-end #pause {
+    min-height: 35px;
+  }
+  .compass-bar ul {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .compass-bar li :is(a, button) {
+    min-height: 34px;
+    font-size: 0.9rem;
+  }
+}
+@media (max-height: 575px) and (orientation: landscape) {
+  .signature {
+    padding-bottom: 1.3rem;
+  }
+  .signature p {
+    margin: 0;
+  }
+  .signature h1 {
+    font-size: 1.7rem;
+  }
+  .tour {
+    margin: 0;
+  }
+  .compass-bar nav {
+    min-height: 48px;
+  }
+}
+@media (scripting: none) {
+  [data-list],
+  .trial {
+    display: none;
+  }
+  .stepper {
+    justify-content: space-between;
+  }
+}
+
+/* The opening plate and its projected links share the same crop. */
+@media (max-width: 760px), (max-height: 500px) {
+  .workroom {
+    background: #040611;
+  }
+  .workroom img:not(.focused) {
+    object-position: 50% 45%;
+  }
+}
+@media (max-width: 760px) and (max-aspect-ratio: 12/25),
+  (max-width: 760px) and (min-aspect-ratio: 71/50),
+  (max-height: 500px) and (min-aspect-ratio: 71/50) {
+  .workroom img:not(.focused) {
+    object-fit: contain;
+  }
+}
+@media (max-width: 760px) and (max-aspect-ratio: 4/5) {
+  .signature {
+    min-height: 100svh;
+    align-items: center;
+    text-align: center;
+    padding: max(76px, 14svh) 3vw 5svh;
+  }
+  .signature > div,
+  .signature .tour {
+    padding: 0.35rem 0;
+    background: none;
+  }
+  .signature h1 {
+    font-size: clamp(1.5rem, 7.5vw, 2.5rem);
+  }
+}
+@media (min-aspect-ratio: 4/5) and (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  .signature {
+    flex-direction: row;
+    align-items: end;
+    padding: 0 3vw 2svh;
+    gap: 0.5rem;
+    min-height: auto;
+  }
+  .signature h1 {
+    font-size: clamp(1rem, 3vw, 1.45rem);
+  }
+  .signature p {
+    display: none;
+  }
+  .signature > div,
+  .signature .tour {
+    padding: 0.3rem 0.5rem;
+  }
+  .signature .tour {
+    margin: 0;
+    font-size: 1rem;
+  }
+}

@@ -89,7 +89,7 @@ const readOf = (m: NonNullable<typeof r.map>[number]) =>
   `${m.task}: ${m.bracket}. Lower end ${word[m.loStatus]}, upper end ${word[m.hiStatus]}.${m.window ? ` Window: ${m.window}.` : ''} ${m.read}`;
 ---
 
-<Base title="A ρ-exponent map: an engraved chart · Prathamesh Kadam" description={r.abstract.split(/(?<=[.?])\s/)[0]} world>
+<Base title={`A ρ-exponent map: an engraved chart · ${profile.person.shortName}`} description={r.abstract.split(/(?<=[.?])\s/)[0]} world>
   <Font slot="head" cssVariable="--font-paper" preload />
   <Font slot="head" cssVariable="--font-paper-greek" preload />
   <section class="jr opening paper" aria-labelledby="paper-title">

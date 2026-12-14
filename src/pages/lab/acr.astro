@@ -58,7 +58,7 @@ const TAGS = [
 ];
 ---
 
-<Base title={`${acr.title}: a reference library · Prathamesh Kadam`} description={acr.summary.split(/(?<=\.)\s/)[0]} world>
+<Base title={`${acr.title}: a reference library · ${profile.person.shortName}`} description={acr.summary.split(/(?<=\.)\s/)[0]} world>
   <Font slot="head" cssVariable="--font-acr" preload={[{ style: 'normal' }]} />
   <Font slot="head" cssVariable="--font-acr-text" preload={[{ weight: '400', style: 'normal' }]} />
   <section class="jr opening acr" aria-labelledby="acr-title">

@@ -6,24 +6,98 @@ import Contents from '../components/Contents.astro';
 import BackMatter from '../components/BackMatter.astro';
 import profile from '../data/profile.json';
 
+import '../styles/workshop.css';
 const { person } = profile;
 ---
 
 <Base
-  title={`${person.shortName}: ${person.role}`}
-  description="Prathamesh Kadam, AI and data science engineer in Pune, India. Agentic RAG systems, production MLOps, and quantum machine learning research, each shipped with its measurements."
+  title={`${person.shortName} — ${person.role}`}
+  description={`${person.shortName}, AI and data science engineer in Pune, India. Explore interactive projects in retrieval, predictive maintenance, inference and quantum machine learning.`}
 >
-  <!-- each issue on the contents page is lettered in its own world's face (docs 19.1); none is preloaded -->
-  <Font slot="head" cssVariable="--font-acr" />
-  <Font slot="head" cssVariable="--font-mlops" />
-  <Font slot="head" cssVariable="--font-gov-cond" />
-  <Font slot="head" cssVariable="--font-gateway" />
+  <Font slot="head" cssVariable="--font-gateway-text" />
   <Font slot="head" cssVariable="--font-studio" />
-  <Font slot="head" cssVariable="--font-studio-text" />
-  <Font slot="head" cssVariable="--font-paper" />
-  <Font slot="head" cssVariable="--font-paper-greek" />
 
+  <header slot="navigation" class="compass-bar">
+    <nav aria-label="Primary">
+      <a class="wordmark" href="#cover" aria-label={person.shortName + ', home'}>{person.shortName}</a>
+      <ul role="list">
+        <li><button type="button" data-list>Index</button></li>
+        {['Research', 'About', 'Contact'].map((label) => (
+          <li>
+            <a href={'#' + label.toLowerCase()}>{label}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="nav-end">
+        <button hidden type="button" id="pause" aria-pressed="false">
+          Pause motion
+        </button>
+        <button type="button" hidden id="sound" aria-label="Sound effects" aria-pressed="false">
+          <svg
+            viewBox="0 0 26 22"
+            width="26"
+            height="22"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            {[4, 12, 20, 8, 14, 4].map((height, i) => (
+              <path d={`M${3 + 4 * i} ${11 - height / 2}v${height}`} />
+            ))}
+            <path class="mute" d="M2 1L24 21" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
   <Cover />
   <Contents />
   <BackMatter />
 </Base>
+<script>
+  const bar = document.querySelector<HTMLElement>('.compass-bar')!;
+  const sections = [...document.querySelectorAll('main > section')];
+  const links = [...bar.querySelectorAll<HTMLAnchorElement>('li a')];
+  function track() {
+    const current = sections.filter((s) => s.getBoundingClientRect().top <= innerHeight * 0.4).at(-1);
+    for (const link of links) {
+      if (link.hash === '#' + current?.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  track();
+  window.addEventListener('scroll', track, { passive: true });
+  const stops = Array.from(document.querySelectorAll<HTMLElement>('[data-shot]'));
+  document.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||
+       document.querySelector('dialog[open]')||(e.target as Element)?.closest('input,textarea,select'))return;
+    const i=stops.findLastIndex(stop=>stop.getBoundingClientRect().top<=innerHeight*.45);
+    const dest=stops[i+(e.key==='ArrowRight'?1:-1)];
+    if(dest){e.preventDefault();dest.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});dest.focus({preventScroll:true});}
+  });
+  const toggle = document.querySelector<HTMLButtonElement>('#sound')!;
+  let context: AudioContext | undefined;
+  if ('AudioContext' in window) toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    const on = toggle.getAttribute('aria-pressed') !== 'true';
+    if (on) {
+      context ??= new AudioContext();
+      void context.resume();
+    }
+    toggle.setAttribute('aria-pressed', String(on));
+  });
+  document.addEventListener('click', (event) => {
+    if (!context || toggle.getAttribute('aria-pressed') !== 'true') return;
+    const control = (event.target as Element).closest('a,button,summary');
+    if (!control) return;
+    const t = context.currentTime;
+    const oscillator = context.createOscillator(),
+      gain = context.createGain();
+    oscillator.frequency.value = control.matches('a') ? 392 : 587;
+    gain.gain.setValueAtTime(0.045, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(t);
+    oscillator.stop(t + 0.2);
+  });
+</script>

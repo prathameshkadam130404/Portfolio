@@ -84,7 +84,7 @@ const TAGS = [
 ];
 ---
 
-<Base title={`${p.title.split(' — ')[0]}: a signal line at night · Prathamesh Kadam`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
+<Base title={`${p.title.split(' — ')[0]}: a signal line at night · ${profile.person.shortName}`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
   <Font slot="head" cssVariable="--font-gov" preload />
   <Font slot="head" cssVariable="--font-gov-cond" preload />
   <section class="jr opening governor" aria-labelledby="governor-title">

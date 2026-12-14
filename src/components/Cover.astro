@@ -1,318 +1,47 @@
 ---
-/**
- * The cover, one printed comic cover. Everything on it is printed in the title's own material:
- * the title (cut in Blender, art/blender/scripts/cover_title.py) leads; the claim sits in a narration
- * box in the title's face ink, overlapping its foot so the two read as one sheet; the two results
- * are inset panels on bone, keylined and shadowed by the same cyan plate as the title. One dot
- * screen behind it all, static. Motion is the press run on load, and the ink boiling under the hand.
- * Rules from Nutlope/hallmark and Moddingflow/better-design: one leading element, one material, one
- * motion voice; no eyebrow, no tracked caps, no middle-dot strings, about 80 words on the first screen.
- */
+import { works } from '../data/workshop';
+import { order, plates, shortLandscape } from '../bench/layout.mjs';
+import { stillBounds } from '../bench/camera.mjs';
+const stills = JSON.stringify(plates.map(stillBounds), (_, v) =>
+  typeof v === 'number' ? +v.toFixed(5) : v);
 import profile from '../data/profile.json';
 import { href } from '../lib/url';
-import Door from './Door.astro';
-
-const { person, projects } = profile;
-// Only the first sentence: the second names a submission that is no longer current (profile.json
-// keeps it until the owner rewrites it).
-const intro = person.intro.split(/(?<=\.)\s/)[0];
-
-const byId = (id: string) => projects.find((p) => p.id === id)!;
-const acr = byId('acr');
-const mlops = byId('mlops');
-const hit = acr.metrics![0]; // hit@5, "86% → 100%"
-const [hitBefore, hitAfter] = hit.value.split('→').map((s) => s.trim());
-const r2 = mlops.metrics![0]; // R², "0.993 on 20K samples"
-const r2Value = r2.value.split(' ')[0];
-const r2Rest = r2.value.split(' ').slice(1).join(' ');
-
-const src = (p: string, w: number) => href(`cover/title-${p}-${w}.webp`);
-const set = (p: string) => `${src(p, 1210)} 1210w, ${src(p, 2420)} 2420w`;
-const sizes = '(max-width: 760px) 100vw, min(64rem, 76vw)';
 ---
-
-<section class="cover" aria-labelledby="cover-title" data-cover>
-  <span class="screen" aria-hidden="true"></span>
-  <div class="page cover-grid">
-    <h1 id="cover-title" class="title" data-title>
-      <span class="visually-hidden">{person.shortName}</span>
-      <span class="title-plates" aria-hidden="true">
-        <img class="tp" data-tp="base" src={src('base', 2420)} srcset={set('base')} sizes={sizes}
-             width="2420" height="786" alt="" fetchpriority="high" decoding="async" />
-        <img class="tp" data-tp="fill" src={src('fill', 2420)} srcset={set('fill')} sizes={sizes}
-             width="2420" height="786" alt="" decoding="async" />
-        <img class="tp tp-ink" data-tp="ink" src={src('ink', 2420)} srcset={set('ink')} sizes={sizes}
-             width="2420" height="786" alt="" decoding="async" />
-        {/* boil frames: the same ink reseeded; sources are attached by the script, so a reader
-            who never moves never downloads them */}
-        <img class="tp tp-ink tp-boil" data-boil data-srcset={set('ink2')} data-src={src('ink2', 2420)} sizes={sizes}
-             width="2420" height="786" alt="" decoding="async" />
-        <img class="tp tp-ink tp-boil" data-boil data-srcset={set('ink3')} data-src={src('ink3', 2420)} sizes={sizes}
-             width="2420" height="786" alt="" decoding="async" />
-      </span>
-    </h1>
-
-    <div class="caption" data-press>
-      <p class="byline">{person.role}, {person.location.split(',')[0]}</p>
-      <p class="thesis">{person.headline}</p>
-      <p class="intro">{intro}</p>
+<div class="workroom" aria-hidden="true" data-art={href('bench/print.webp')} data-root={href('bench/')}>
+  <picture>
+    <source media={shortLandscape} data-intro data-suffix="-wide" srcset={href('bench/home-wide.webp')}/>
+    {plates.filter(p => p.mobile).map(p => (
+      <source media={p.media} data-suffix={p.suffix} srcset={href('bench/home'+p.suffix+'.webp')}/>
+    ))}
+    <img src={href('bench/home.webp')} fetchpriority="high" alt=""/>
+  </picture>
+  <canvas></canvas>
+</div>
+<svg class="sheet-targets" data-stills={stills} role="group" aria-label="Interactive 3D projects">
+  {order.map((i:number) => (
+    <a href={works[i].url} data-visit={works[i].id} data-print={i}
+      aria-label={'Open ' + works[i].name + ' in 3D'}>
+      <polygon fill="transparent" />
+      <g>
+        <circle r="20" fill="transparent" />
+        <path fill="#da383f" d="M-14 -7L-8 -12L8 -12L14 -6L16 8L8 15L-4 16L-13 9Z" />
+        <path fill="#122031" stroke="#ffdf9e" stroke-width="2" d="M-14 -7L-8 -14L6 -15L14 -7L13 6L6 13L-7 13L-15 6Z"/>
+        <path class="play-ink" fill="#ffe5a9" d="M-5 -9L9 -1L-5 7Z"/>
+        <path class="rays" fill="#ffe5a9" d="M9 -18L14 -32L13 -17ZM16 -13L34 -26L19 -10ZM20 -6L31 -8L21 -3Z" />
+      </g>
+    </a>
+  ))}
+</svg>
+<section id="cover" data-shot="home" aria-labelledby="cover-title" tabindex="-1">
+  <div class="signature">
+    <div><h1 id="cover-title"><span class="visually-hidden">{profile.person.shortName} · </span>Open a sheet in 3D</h1>
+      <p>{profile.person.role} <span> · Pune, India</span></p>
     </div>
-
-    <div class="actions" data-press>
-      <p class="cta">
-        <a class="enter" href={href('#work')} data-door-host><Door label="See the work" /></a>
-        <a class="write" href={href('#contact')}>Write to me</a>
-      </p>
-      <p class="status">{person.status}.</p>
-    </div>
-
-    <ul class="coverlines" aria-label="Two results">
-      <li data-press>
-        <a class="inset" href={href('lab/acr/')}>
-          <span class="line-figure"><s>{hitBefore}</s> {hitAfter}</span>
-          <span class="line-text">{hit.label} once the agent corrects its own retrieval: {acr.title}</span>
-        </a>
-      </li>
-      <li data-press>
-        <a class="inset" href={href('lab/mlops/')}>
-          <span class="line-figure">{r2Value}</span>
-          <span class="line-text">{r2.label} {r2Rest}, predicting turbofan remaining life</span>
-        </a>
-      </li>
-    </ul>
+    <a class="tour" href="#work">Follow the pins <span aria-hidden="true">↓</span></a>
   </div>
+  <span class="point-at" aria-hidden="true" hidden></span>
 </section>
-
 <script>
-  import { gsap, withMotion, twos } from '../scripts/motion';
-
-  withMotion(() => {
-    const cover = document.querySelector<HTMLElement>('[data-cover]');
-    if (!cover) return;
-    const title = cover.querySelector<HTMLElement>('[data-title]')!;
-    const plate = (p: string) => cover.querySelector<HTMLElement>(`[data-tp="${p}"]`)!;
-    const base = plate('base'), fill = plate('fill'), ink = plate('ink');
-    const pressed = cover.querySelectorAll<HTMLElement>('[data-press]');
-
-    // ---- the press run, on twos: shadow and keylines, the colour plate stepping into register,
-    // the ink landing, then the rest of the sheet printing in after it, one block at a time.
-    gsap.timeline()
-      .fromTo(base, { opacity: 0 }, { opacity: 1, ...twos(0.17) }, 0)
-      .fromTo(fill, { opacity: 0, xPercent: 1.4, yPercent: -4 }, { opacity: 1, ...twos(0.08) }, 0.08)
-      .to(fill, { xPercent: 0, yPercent: 0, ...twos(0.42) }, 0.12)
-      .fromTo(ink, { opacity: 0, scale: 1.015 }, { opacity: 1, scale: 1, ...twos(0.17) }, 0.5)
-      .fromTo(pressed, { opacity: 0, y: -6 }, { opacity: 1, y: 0, stagger: 0.08, ...twos(0.25) }, 0.58)
-      .add(() => boil(6), 0.7);
-
-    // ---- leaving the cover: the colour plate slips a little off register again
-    gsap.to(fill, {
-      xPercent: -0.6, yPercent: 1.6, ease: 'none',
-      scrollTrigger: { trigger: cover, start: 'top top', end: 'bottom top', scrub: true },
-    });
-
-    // ---- the boil: the ink line swapped between three inkings on threes (8 drawings a second),
-    // only while a hand is on the title, and a few frames after the ink lands.
-    const frames = [ink, ...cover.querySelectorAll<HTMLImageElement>('[data-boil]')];
-    const attach = () => {
-      frames.slice(1).forEach((img) => {
-        const i = img as HTMLImageElement;
-        if (!i.srcset && i.dataset.srcset) { i.srcset = i.dataset.srcset; i.src = i.dataset.src!; }
-      });
-    };
-    let timer = 0, at = 0, left = Infinity;
-    const show = (n: number) => frames.forEach((f, i) => f.classList.toggle('is-off', i !== n));
-    function step() {
-      at = (at + 1 + Math.floor(Math.random() * (frames.length - 1))) % frames.length;
-      show(at);
-      if (--left <= 0) stop();
-    }
-    function boil(count = Infinity) {
-      attach();
-      if (frames.slice(1).some((f) => !(f as HTMLImageElement).complete)) {
-        // never boil to a blank frame: wait for the drawings, then start
-        Promise.all(frames.slice(1).map((f) => (f as HTMLImageElement).decode().catch(() => {}))).then(() => boil(count));
-        return;
-      }
-      left = count;
-      if (!timer) timer = window.setInterval(step, 125);
-    }
-    function stop() {
-      window.clearInterval(timer); timer = 0; left = Infinity;
-      at = 0; show(0);
-    }
-    title.addEventListener('pointerenter', () => boil());
-    title.addEventListener('pointerleave', stop);
-    // off screen, nothing runs
-    new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop(); }).observe(title);
-    return () => { stop(); };
-  });
+  import { mount } from '../bench/visit.mjs';
+  mount();
 </script>
-
-<style>
-  .cover {
-    position: relative;
-    overflow: clip;
-    display: grid;
-    align-items: center;
-    min-height: min(calc(100svh - 3.6rem), 58rem);
-    border-bottom: 1px solid var(--edge);
-    isolation: isolate;
-  }
-  /* one dot screen, printed in graphite and strongest where the title sits; never animated */
-  .screen {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: radial-gradient(circle, var(--ink-faint) 1.4px, transparent 1.6px);
-    background-size: 9px 9px;
-    mask-image: radial-gradient(ellipse 70% 62% at 38% 34%, #000 0%, transparent 72%);
-    opacity: 0.7;
-  }
-
-  .cover-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gutter);
-    padding-block: clamp(1.4rem, 3vw, 2.6rem) clamp(2.2rem, 4.5vw, 3.8rem);
-  }
-
-  /* ---- the title: five plates stacked in one cell (base, fill, and three inkings) */
-  .title { grid-column: 1 / span 10; grid-row: 1; margin: 0; min-width: 0; position: relative; z-index: 1; }
-  .title-plates {
-    display: grid;
-    width: 100%;
-    margin-inline-start: -0.8%; /* the art's own margin is part of the drawing */
-  }
-  .tp { grid-area: 1 / 1; width: 100%; height: auto; }
-  .tp-boil, .tp.is-off { visibility: hidden; }
-  .tp-boil:not(.is-off) { visibility: visible; }
-
-  /* ---- the narration box: the title's face ink, keylined as the title is, overlapping its foot */
-  .caption {
-    grid-column: 2 / span 5;
-    grid-row: 2;
-    position: relative;
-    z-index: 2;
-    /* tucked against the title's foot: its keyline meets the letters' shadow plate, the name stays whole */
-    margin-top: calc(-1 * clamp(0.2rem, 0.6vw, 0.6rem));
-    padding: clamp(1rem, 1.6vw, 1.5rem) clamp(1.1rem, 1.8vw, 1.7rem) clamp(1.1rem, 1.8vw, 1.6rem);
-    background: var(--title-face);
-    color: var(--keyline);
-    border: var(--rule) solid var(--keyline);
-    box-shadow:
-      0 0 0 4px var(--bone),
-      0 0 0 7px var(--keyline),
-      var(--plate-x) var(--plate-y) 0 7px var(--cyan);
-    rotate: -1deg;
-  }
-  /* the face's dot screen, coming up from the box's foot as it comes up each letter's */
-  .caption::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: radial-gradient(circle, var(--title-foot) 1.6px, transparent 1.9px);
-    background-size: 7px 7px;
-    mask-image: linear-gradient(to top, #000 0%, transparent 38%);
-  }
-  .caption > * { position: relative; }
-  .byline { font-size: 0.9rem; font-weight: 600; }
-  .thesis {
-    margin-top: 0.35rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.7rem, 1.1rem + 1.7vw, 2.75rem);
-    line-height: 1.04;
-    letter-spacing: -0.01em;
-    max-width: 16ch;
-    text-wrap: balance;
-  }
-  .intro {
-    margin-top: 0.7rem;
-    max-width: 40ch;
-    font-size: var(--step-0);
-    font-weight: 400;
-    line-height: 1.45;
-  }
-
-  /* ---- the actions, under the box on the page itself */
-  .actions { grid-column: 2 / span 5; grid-row: 3; margin-top: clamp(1.8rem, 3vw, 2.4rem); }
-  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.6rem; }
-  .enter { display: inline-block; text-decoration: none; }
-  .enter:focus-visible { outline-offset: 4px; }
-  .write { color: var(--ink); text-underline-offset: 0.2em; }
-  .write:hover { text-decoration-color: var(--title-face); }
-  .status { margin-top: 0.9rem; max-width: 44ch; font-size: 0.9rem; color: var(--ink-soft); }
-
-  /* ---- inset panels: results on bone, keylined, with the title's cyan plate under them */
-  .coverlines {
-    grid-column: 8 / span 4;
-    grid-row: 2 / span 2;
-    align-self: start;
-    margin-top: clamp(0.8rem, 2vw, 1.6rem);
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: clamp(1.4rem, 2.4vw, 2rem);
-  }
-  .coverlines li:nth-child(1) { rotate: 1.2deg; }
-  .coverlines li:nth-child(2) { rotate: -0.8deg; margin-inline-start: 12%; }
-  .inset {
-    --sx: var(--plate-x);
-    --sy: var(--plate-y);
-    display: grid;
-    gap: 0.35rem;
-    padding: 0.85rem 1rem 0.9rem;
-    background: var(--bone);
-    color: var(--keyline);
-    border: var(--rule) solid var(--keyline);
-    box-shadow: var(--sx) var(--sy) 0 0 var(--title-side);
-    text-decoration: none;
-    transition: translate 120ms steps(2, end), box-shadow 120ms steps(2, end);
-  }
-  /* the same press as the doors: the panel lifts off its plate */
-  .inset:hover,
-  .inset:focus-visible {
-    translate: -2px -2px;
-    --sx: calc(var(--plate-x) + 3px);
-    --sy: calc(var(--plate-y) + 3px);
-  }
-  .inset:focus-visible { outline: 3px solid var(--title-face); outline-offset: 5px; }
-  .line-figure {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 1.3rem + 2vw, 3.1rem);
-    line-height: 0.95;
-    font-variant-numeric: lining-nums tabular-nums;
-    text-shadow: -1.5px 0 0 var(--cyan), 1.5px 1px 0 var(--title-side);
-  }
-  .line-figure s {
-    font-size: 0.55em;
-    text-decoration-color: var(--red-pencil);
-    text-decoration-thickness: 0.14em;
-    text-shadow: none;
-    vertical-align: 0.35em;
-  }
-  .line-text { font-size: 0.92rem; line-height: 1.35; max-width: 34ch; }
-
-  @media (max-width: 1100px) {
-    .title { grid-column: 1 / -1; }
-    .caption, .actions { grid-column: 1 / span 7; }
-    .coverlines { grid-column: 8 / -1; }
-  }
-  @media (max-width: 760px) {
-    .cover { min-height: 0; }
-    .caption, .actions, .coverlines { grid-column: 1 / -1; }
-    .caption { margin-inline: 0.6rem; rotate: -0.6deg; }
-    .coverlines { grid-row: 4; margin-top: 2.4rem; margin-inline: 0.4rem 0.9rem; }
-    .coverlines li:nth-child(2) { margin-inline-start: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .inset { transition: none; }
-  }
-  @media (forced-colors: active) {
-    .title-plates, .screen { display: none; }
-    .title .visually-hidden { position: static; width: auto; height: auto; clip: auto; overflow: visible; white-space: normal; }
-    .line-figure { text-shadow: none; }
-  }
-</style>

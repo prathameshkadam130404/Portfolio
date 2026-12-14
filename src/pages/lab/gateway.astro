@@ -97,7 +97,7 @@ const TAGS = [
 ];
 ---
 
-<Base title={`${p.title}: a night machine · Prathamesh Kadam`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
+<Base title={`${p.title}: a night machine · ${profile.person.shortName}`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
   <Font slot="head" cssVariable="--font-gateway" preload />
   <Font slot="head" cssVariable="--font-gateway-text" preload />
   <section class="jr opening gateway" aria-labelledby="gateway-title">

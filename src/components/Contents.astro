@@ -1,303 +1,64 @@
 ---
-/**
- * The contents page (docs/3D-JOURNEYS.md section 20): every project is an issue of one series, and
- * each issue's title is lettered the way its world letters itself (section 19.1), lit in that world's
- * light and printed with that world's two plates. The panel opens into the world.
- * All copy comes from profile.json: the title, the year, the first sentence of the summary and the
- * first metric. Nothing here is measured that the project does not report.
- */
-import profile from '../data/profile.json';
-import { href } from '../lib/url';
-import Door from './Door.astro';
-
-type World = { key: string; path: string; name: string; enter: string };
-const studio: World = { key: 'studio', path: 'lab/studio/', name: 'The night studio', enter: 'Walk through the studio' };
-const WORLDS: Record<string, World> = {
-  acr: { key: 'acr', path: 'lab/acr/', name: 'A reference library', enter: 'Walk through it' },
-  mlops: { key: 'mlops', path: 'lab/mlops/', name: 'An engine, cut away', enter: 'Walk through it' },
-  governor: { key: 'governor', path: 'lab/governor/', name: 'A signal line at night', enter: 'Walk through it' },
-  gateway: { key: 'gateway', path: 'lab/gateway/', name: 'A night machine', enter: 'Walk through it' },
-  'ai-calc': studio,
-  'fake-news': studio,
-  'dsa-prep': studio,
-};
-const firstSentence = (s: string) => s.split(/(?<=[.?])\s/)[0];
-const pad = (n: number) => String(n).padStart(2, '0');
-
-const issues = profile.projects.map((p, i) => {
-  const [name, sub] = p.title.split(' — ');
-  return { id: p.id, n: pad(i + 1), name, sub, year: p.year, repo: p.repo, world: WORLDS[p.id], lead: firstSentence(p.summary), metric: p.metrics[0] };
-});
+import {works} from '../data/workshop';
+import {order} from '../bench/layout.mjs';
+const sorted=order.map((i:number)=>works[i]);
+const visit = [
+ 'Trace a rejected source',
+ 'Watch two agents solve a triangle',
+ 'Look inside the turbofan',
+ 'Follow a batch of requests',
+ 'Watch an agent save its work',
+ 'Explore the revision tree',
+ 'See how a claim is checked',
+];
 ---
-
-<section class="contents page" id="work" aria-labelledby="work-title" tabindex="-1">
-  <header class="contents-head">
-    <h2 id="work-title" class="contents-title">Work</h2>
-    <p class="contents-note">
-      Seven systems, each shipped with a way to measure it. Each one opens into a world of its own, built from what the system does: walk
-      through it while it runs.
-    </p>
-  </header>
-
-  <ol class="issues" role="list">
-    {
-      issues.map((p) => (
-        <li class:list={['issue', 'panel', `issue-${p.id}`, `world-${p.world.key}`]} data-door-host>
-          <span class="dotglow issue-glow" aria-hidden="true" />
-          <p class="issue-no" aria-hidden="true">
-            {p.n}
-          </p>
-          <p class="issue-world label">
-            <span class="visually-hidden">Issue {p.n}: </span>
-            {p.world.name} <span aria-hidden="true">/</span> {p.year}
-          </p>
-          <h3 class="issue-title">
-            <span class="issue-name">{p.name}</span>
-            {p.sub && <span class="issue-sub">{p.sub}</span>}
-          </h3>
-          <p class="issue-lead">{p.lead}</p>
-          {p.metric && (
-            <p class="issue-figure">
-              <span class="figure-value">{p.metric.value}</span> <span class="figure-label label">{p.metric.label}</span>
-            </p>
-          )}
-          <p class="issue-links">
-            <a class="enter" href={href(p.world.path)}>
-              <Door label={p.world.enter} />
-              <span class="visually-hidden">: {p.name}</span>
-            </a>
-            <a class="source label" href={p.repo} rel="noopener noreferrer">
-              Source on GitHub<span class="visually-hidden">: {p.name}</span>
-            </a>
-          </p>
-        </li>
-      ))
-    }
-  </ol>
+<section id="work" aria-label="Projects" tabindex="-1">
+ {sorted.map((p,i)=>(
+   <article id={'pin-'+p.id} class="stop" data-shot={p.id} data-index={order[i]} tabindex="-1" aria-labelledby={'title-'+p.id}>
+     <div class="spread">
+       <div class="stepper">
+          <a href={i?'#pin-'+sorted[i-1].id:'#cover'} aria-label={i?'Previous project':'Full board'}>←</a>
+          <button type="button" data-list>Projects &nbsp; 0{i+1} / 07</button>
+          <a href={i===6?'#research':'#pin-'+sorted[i+1].id} aria-label={i===6?'Research':'Next project'}>→</a>
+       </div>
+       <h2 id={'title-'+p.id}>{p.name}</h2>
+       <p>{p.summary}</p>
+       <div class="links">
+        <a class="action launch" href={p.url} data-visit={p.id}>
+          <svg aria-hidden="true" width="24" height="27" viewBox="0 0 24 27"><path fill="currentColor" d="M2 1 23 13 2 26Z" /></svg>
+          <span><strong>{visit[i]}</strong><small>Open interactive 3D project</small></span>
+        </a>
+        <a class="plain" href={p.repo}>Source ↗</a>
+       </div>
+       <details data-trial={p.id}>
+          <summary>{p.trigger}</summary>
+          <div class="trial" hidden>
+            <label for={'test-'+p.id}></label>
+            <input id={'test-'+p.id} type="range" min="0" max="2" value="2"/>
+            <output for={'test-'+p.id}></output>
+          </div>
+          <p data-result>{p.result}</p>
+       </details>
+     </div>
+   </article>
+ ))}
 </section>
-
-<style>
-  .contents {
-    padding-block: clamp(3.5rem, 8vw, 7rem);
-    display: grid;
-    gap: clamp(2rem, 4vw, 3.25rem);
-  }
-  .contents:focus { outline: none; }
-  .contents-head {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: end;
-    gap: 0.4rem 2.25rem;
-  }
-  .contents-title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: var(--step-4);
-    line-height: 1;
-    letter-spacing: -0.01em;
-  }
-  .contents-note {
-    max-width: 50ch;
-    color: var(--ink-soft);
-  }
-
-  /* ---- the issues: a comic page of panels, wide and narrow in turn ---- */
-  .issues {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: calc(var(--gutter) * 1.6);
-  }
-  .issue {
-    grid-column: span 6;
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    padding: clamp(1.2rem, 0.8rem + 1.6vw, 2.1rem);
-    min-height: clamp(19rem, 14rem + 12vw, 25rem);
-    overflow: clip;
-    /* each world's lettering, light and plates (docs 19.1, 19.2) */
-    --reg: min(0.035em, 2px);
-    --w-font: var(--font-display);
-    --w-weight: 800;
-    --lit: var(--ink);
-    --glow: var(--yellow);
-    --p1: var(--cyan);
-    --p2: var(--magenta);
-  }
-  .issue-acr,
-  .issue-gateway { grid-column: span 7; }
-  .issue-mlops,
-  .issue-governor { grid-column: span 5; }
-  .issue.world-studio { grid-column: span 4; min-height: clamp(17rem, 13rem + 8vw, 21rem); }
-
-  .world-acr { --w-font: var(--font-acr); --w-weight: 700; --lit: #efe6cc; --glow: #f4bd55; --p1: #38c3e6; --p2: #e6458c; }
-  .world-mlops { --w-font: var(--font-mlops); --w-weight: 700; --lit: #e3f1fb; --glow: #ff8a2a; --p1: #7f9cc9; --p2: #d6453a; }
-  .world-governor { --w-font: var(--font-gov-cond); --w-weight: 600; --lit: #ece3cc; --glow: #35d6a0; --p1: transparent; --p2: #5e6b66; }
-  .world-gateway { --w-font: var(--font-gateway); --w-weight: 400; --lit: #fff3d6; --glow: #ffb547; --p1: #4fe3c1; --p2: #ff4fa3; }
-  .world-studio { --w-font: var(--font-studio); --w-weight: 700; --lit: #ffe7b3; --glow: #e9a83f; --p1: #38c3e6; --p2: #e6458c; }
-
-  /* the world's light, drawn as dots, behind the issue number (never under reading text) */
-  .issue-glow {
-    --dot: 7px;
-    right: -20%;
-    top: -38%;
-    width: 80%;
-    aspect-ratio: 1.15;
-    opacity: 0.85;
-  }
-  .issue-no {
-    position: absolute;
-    right: clamp(0.8rem, 2vw, 1.6rem);
-    top: clamp(0.4rem, 1vw, 0.9rem);
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(3.6rem, 2.4rem + 4vw, 7rem);
-    line-height: 0.8;
-    color: transparent;
-    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--glow) 70%, var(--ink));
-    font-variant-numeric: tabular-nums;
-  }
-  .issue > :not(.dotglow, .issue-no) { position: relative; z-index: 1; }
-
-  .issue-world {
-    color: color-mix(in srgb, var(--glow) 55%, var(--ink));
-    letter-spacing: 0;
-    padding-right: 5.5rem;
-  }
-  .issue-title {
-    display: grid;
-    gap: 0.35rem;
-    max-width: 18ch;
-  }
-  .world-acr .issue-title { max-width: 14ch; }
-  .issue-name {
-    font-family: var(--w-font);
-    font-weight: var(--w-weight);
-    font-size: clamp(1.8rem, 1.25rem + 2vw, 3.1rem);
-    line-height: 1.02;
-    letter-spacing: -0.005em;
-    color: var(--lit);
-    text-wrap: balance;
-    text-shadow:
-      calc(var(--reg) * -1) 0 0 var(--p1),
-      var(--reg) calc(var(--reg) * 0.6) 0 var(--p2);
-  }
-  .world-studio .issue-name { font-size: clamp(1.55rem, 1.2rem + 1.1vw, 2.2rem); }
-  .issue-sub {
-    font-family: var(--w-font);
-    font-size: var(--step-0);
-    line-height: 1.3;
-    color: var(--ink-soft);
-  }
-  .issue-lead {
-    max-width: 52ch;
-    font-weight: 360; /* light on black reads heavier (halation): one notch lighter than on paper */
-    line-height: 1.6;
-    color: color-mix(in srgb, var(--ink) 88%, var(--pulp));
-  }
-  .issue-figure {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.2rem 0.6rem;
-    margin-top: auto;
-  }
-  .figure-value {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--step-1);
-    line-height: 1.1;
-    color: var(--lit);
-  }
-  .figure-label {
-    color: var(--ink-soft);
-    letter-spacing: 0;
-  }
-  .issue-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem 1.4rem;
-  }
-  .issue-figure + .issue-links { margin-top: 0; }
-  .issue:not(:has(.issue-figure)) .issue-links { margin-top: auto; }
-
-  /* the door: a bone tag with the world's light under it, slipping between worlds in that world's
-     colours (Door.astro); the whole panel opens the world */
-  .enter {
-    display: inline-block;
-    text-decoration: none;
-  }
-  .issue {
-    --door-glow: var(--glow);
-    --door-p1: var(--p1);
-    --door-p2: var(--p2);
-  }
-  /* the signal line has no cyan plate: its door slips into the signal's caution and danger aspects */
-  .world-governor { --door-p1: #f7b538; --door-p2: #ef4b3f; }
-  /* each door on its own beat, so they never slip together */
-  .issue:nth-child(1) { --door-cycle: 5.6s; --door-delay: -0.4s; }
-  .issue:nth-child(2) { --door-cycle: 6.8s; --door-delay: -3.9s; }
-  .issue:nth-child(3) { --door-cycle: 6.2s; --door-delay: -2.2s; }
-  .issue:nth-child(4) { --door-cycle: 5.9s; --door-delay: -4.8s; }
-  .issue:nth-child(5) { --door-cycle: 7.1s; --door-delay: -1.3s; }
-  .issue:nth-child(6) { --door-cycle: 6.5s; --door-delay: -5.6s; }
-  .issue:nth-child(7) { --door-cycle: 5.4s; --door-delay: -3.1s; }
-  .enter::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1; /* over the title and lead (painted earlier at the same level), under the source link */
-  }
-  .issue-links { position: static !important; }
-  .issue { position: relative; }
-  .enter:focus-visible { outline-offset: 4px; }
-  .issue:has(.enter:focus-visible)::before { border-color: var(--yellow); }
-  .source {
-    position: relative;
-    z-index: 2;
-    color: var(--ink-soft);
-    letter-spacing: 0;
-  }
-  .source:hover { color: var(--ink); }
-
-  /* misregistration as state (docs/DESIGN-BRIEF.md section 4): the plates step out on hover and back on twos */
-  :global(html.motion) .issue-name {
-    transition: text-shadow 0.25s steps(3, end);
-  }
-  :global(html.motion) .issue:hover .issue-name,
-  :global(html.motion) .issue:has(.enter:focus-visible) .issue-name {
-    text-shadow:
-      calc(var(--reg) * -3.5) 0 0 var(--p1),
-      calc(var(--reg) * 3.5) calc(var(--reg) * 2) 0 var(--p2);
-  }
-  :global(html.motion) .issue-glow { transition: opacity 0.25s steps(3, end); }
-  :global(html.motion) .issue:hover .issue-glow { opacity: 1; }
-
-  @media (max-width: 1100px) {
-    .issue,
-    .issue-acr,
-    .issue-gateway,
-    .issue-mlops,
-    .issue-governor,
-    .issue.world-studio { grid-column: span 6; }
-    .issue-dsa-prep.world-studio { grid-column: 1 / -1; }
-  }
-  @media (max-width: 720px) {
-    .contents-head { grid-template-columns: 1fr; }
-    .issue,
-    .issue-acr,
-    .issue-gateway,
-    .issue-mlops,
-    .issue-governor,
-    .issue.world-studio,
-    .issue-dsa-prep.world-studio { grid-column: 1 / -1; min-height: 0; }
-    .issue-figure { margin-top: 0.2rem; }
-  }
-  @media (forced-colors: active) {
-    .issue-name { text-shadow: none; }
-    .issue-no { -webkit-text-stroke: 0; color: CanvasText; }
-  }
-</style>
+<dialog id="index" aria-labelledby="list-title" data-lenis-prevent>
+ <header><h2 id="list-title">Project index</h2><form method="dialog"><button aria-label="Close index" autofocus>Close ×</button></form></header>
+ <ol role="list">
+   {sorted.map((p,i)=><li>
+     <span>0{i+1}</span>
+     <div><a href={p.url} data-visit={p.id}>{p.name} ↗</a><p>{p.stack.slice(0,3).join(' · ')}</p></div>
+     <a href={'#pin-'+p.id}>Find pin</a>
+   </li>)}
+ </ol>
+</dialog>
+<script>
+ import {mountTrials} from '../scripts/trials';
+ mountTrials(document.querySelector<HTMLElement>('#work')!);
+ const panel=document.querySelector<HTMLDialogElement>('#index')!;
+ document.querySelectorAll('[data-list]').forEach(el=>el.addEventListener('click',()=>panel.showModal()));
+ panel.addEventListener('click',e=>{
+   if ((e.target as Element).closest('a') || e.target===panel)panel.close();
+ });
+</script>

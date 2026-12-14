@@ -110,7 +110,7 @@ const PATHS = [
 ];
 ---
 
-<Base title="The night studio: AI-Calc, fake-news detection, DSA prep · Prathamesh Kadam" description="Three projects in one dark studio, where only the work gives light: a multi-agent maths interpreter, a fake-news classifier and a DSA practice app." world>
+<Base title={`The night studio: AI-Calc, fake-news detection, DSA prep · ${profile.person.shortName}`} description="Three projects in one dark studio, where only the work gives light: a multi-agent maths interpreter, a fake-news classifier and a DSA practice app." world>
   <Font slot="head" cssVariable="--font-studio" preload />
   <Font slot="head" cssVariable="--font-studio-text" preload={[{ style: 'normal' }]} />
   <section class="jr opening studio" aria-labelledby="studio-title">
@@ -277,6 +277,18 @@ const PATHS = [
           onState: (st) => onStage(st.stage),
         }),
     });
+    // Entry from the workshop uses the studio's existing station controls.
+    const entry = new Map([['#ai-calc', 1], ['#fake-news', 3], ['#dsa-prep', 5]]).get(location.hash);
+    if (entry !== undefined) {
+      page.ready.then(journey => {
+        if (window.scrollY > 0) return;
+        if (journey && document.documentElement.classList.contains('motion')) {
+          section.querySelector<HTMLButtonElement>(`[data-rail="${entry}"]`)?.click();
+        } else {
+          section.querySelector<HTMLElement>(`[data-card="${entry}"]`)?.scrollIntoView();
+        }
+      });
+    }
     for (const r of radios) {
       r.addEventListener('change', async () => {
         if (!r.checked) return;
