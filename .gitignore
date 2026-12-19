@@ -37,3 +37,6 @@ art/blender/*-raw.glb
 
 # raw Blender renders: rebuilt by art/blender/scripts/cover_title.py, the web copies live in public/cover
 art/blender/renders/
+
+# SkyFall plate textures and raw renders: rebuilt by skyfall_panes.mjs and skyfall_world.py, web copies in public/skyfall
+art/blender/skyfall/

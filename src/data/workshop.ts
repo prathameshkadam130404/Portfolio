@@ -51,6 +51,13 @@ const panels: Record<string, [string, string, string, string, string]> = {
     'Revisit a problem',
     'A previously solved problem returns for practice alongside related problems.',
   ],
+  skyfall: [
+    'SkyFall',
+    'The screen in layers',
+    'A voice assistant reads your screen, plans the clicks and does them while you watch.',
+    'Move your mouse',
+    'Your input always wins. SkyFall stops at once and hands the desktop back.',
+  ],
 };
 
 export const works = profile.projects.map((p, i) => {

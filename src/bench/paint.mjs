@@ -16,7 +16,7 @@ varying vec3 w,n,localP,pal,meta,stamp;
 uniform mat4 sunMatrix;
 uniform sampler2D artwork,brushes,depthPlate;
 uniform float texel,clock;
-uniform float response[7];
+uniform float response[14];
 float hash(vec2 p){
  vec3 u=fract(p.xyx*.1031);
  u+=dot(u,u.yzx+33.33);
@@ -69,6 +69,10 @@ vec3 marks(vec3 col,int k,vec2 p,float act){
  } else if(k==6){
    vec2 q=(p-vec2(.408,.754))*vec2(.813,1.);
    mark=1.-smoothstep(.004,.009,abs(length(q)-.078));
+ } else if(k==13){
+   // SkyFall circles what it talks about.
+   vec2 q=(p-vec2(.62,.6))*vec2(1.,1.6);
+   mark=1.-smoothstep(.006,.013,abs(length(q)-.15*min(1.,act*1.35)));
  }
  return mix(col,vec3(.86,.11,.043),clamp(mark*act,0.,1.));
 }
@@ -150,7 +154,7 @@ void main(){
    b=mix(b,vec3(.84,.746,.55),(tick*.42+.18*(1.-smoothstep(.05,width,guide))+.27*cut)*min(1.,1.24/width));
  }else if(k==7||k==8){
    if(id>=0)b=ink;
-   if(id>=0&&id<7){
+   if(id>=0&&id<7||id==13){
      // Let the drawings move in inked steps while the camera stays fluid.
      action=floor(12.*response[id]+.5)/12.;
      b=marks(b,id,p,action);
@@ -180,7 +184,7 @@ void main(){
  if(k==7||k==8){
    light=mix(light,vec3(.66,.58,.63)+.40*warm*keyLevel,.49);
    if(id==1)light=mix(light,vec3(.88,.92,1.1),.65);
-   if(id>=7)light=mix(light,vec3(1.,.92,.86),.38);
+   if(id>=7&&id<13)light=mix(light,vec3(1.,.92,.86),.38);
  }
  vec3 col=b*light+spec*(.42+.58*occ)+edge*rim*(cold+.51*warm*pool);
  col+=vec3(.008,.008,.029);
@@ -190,7 +194,7 @@ void main(){
  col+=vec3(.08,.061,.19)*side*max(0.,N.y)*smoothstep(0.,360.,w.y);
  if(k==1||k==2||k==12)col+=.16*warm*pool+.075*cold;
  if(k==10)col=pal*(.9+.19*sin(3.*clock));
- if(id>=0&&id<7)col+=b*vec3(.095,.077,.031)*action;
+ if(id>=0&&id<7||id==13)col+=b*vec3(.095,.077,.031)*action;
  col+=vec3(.14,.043,.004)*pool*max(0.,1.-w.z/550.)*smoothstep(0.,520.,w.y);
  // Fade the unlit plaster and floor into the room beyond the lamp.
  if(w.z < -60.)col=mix(col,vec3(.029,.037,.076),.9*smoothstep(850.,2120.,length(w.xy-vec2(0.,360.))));

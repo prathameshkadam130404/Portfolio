@@ -22,7 +22,7 @@ root.traverse((o) => {
   const d = o.geometry.attributes.detail;
   for (let i = 0; i < d.count; i++) ids.add(d.getZ(i));
 });
-assert.equal(sheets.length, 7);
+assert.equal(sheets.length, papers.length);
 for (const k of stops)
   for (const { suffix } of plates) assert(existsSync('public/bench/' + k + suffix + '.webp'));
 let checked = 0,

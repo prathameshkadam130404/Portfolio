@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { papers, rects, atlasSize } from './layout.mjs';
+import { papers, rects, atlasSize, atlasHeight, art as artOf } from './layout.mjs';
 export const finishes = [
   'Blue steel',
   'Steel',
@@ -99,7 +99,7 @@ export function build(material) {
       const u = uv?.getX(i) || 0,
         f = 1 - (uv?.getY(i) || 0);
       batch.detail.push(u, f, kind);
-      batch.decal.push((l + u * w) / atlasSize, (t + f * h) / atlasSize, art);
+      batch.decal.push((l + u * w) / atlasSize, (t + f * h) / atlasHeight, art);
     }
     if (g.index) for (const i of g.index.array) batch.index.push(i + k);
     else for (let i = 0; i < p.count; i++) batch.index.push(i + k);
@@ -342,7 +342,7 @@ export function build(material) {
       z,
       () => {
         assembly('Print ' + i, 0, h / 2 - 12, 0, () =>
-          assembly('Leaf ' + i, 0, 12 - h / 2, 0, () => page(i, w, h)),
+          assembly('Leaf ' + i, 0, 12 - h / 2, 0, () => page(artOf(i), w, h)),
         );
         const leaf = parts['Leaf ' + i].children[0];
         leaf.userData.index = i;

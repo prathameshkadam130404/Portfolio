@@ -1,0 +1,506 @@
+---
+/**
+ * SkyFall: the screen in layers. One spoken command ("book a table for four on Friday") followed through the four
+ * layers SkyFall works in. The page opens on the screen as you see it, turns it sideways so it splits into layers,
+ * visits each layer to show its job, then puts the screen back together.
+ * Pixels plate and sky are Blender renders (art/blender/scripts/skyfall_world.py); the controls, plan and overlay
+ * layers are drawn live over a glass plate so they can be animated. Everything said here comes from the
+ * SkyFall README and docs; the booking form is an illustration.
+ */
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import { href } from '../../lib/url';
+
+const p = profile.projects.find((x) => x.id === 'skyfall')!;
+const pad = (n: number) => String(n).padStart(2, '0');
+const img = (name: string) => `${href('skyfall/' + name + '-900.webp')} 900w, ${href('skyfall/' + name + '-1660.webp')} 1660w`;
+
+const STAGES = [
+  {
+    label: 'The screen you see',
+    sub: 'front view',
+    body: 'You press Ctrl + Space and say "book a table for four on Friday, window seat if they have one". The form fills itself in while you watch, and SkyFall stops to ask before it sends.',
+    see: 'This is one screen. Scroll and it turns sideways, so you can see the four layers it is made of.',
+  },
+  {
+    label: 'Four layers',
+    sub: 'the side view',
+    body: 'Turned sideways, the screen comes apart. At the back are the app\'s pixels, then the controls Windows reports, then SkyFall\'s plan, and in front its own overlay. A Rust daemon owns the pixels, controls and overlay. A Python brain owns the voice, the plan and the safety rules. They talk in MessagePack over localhost.',
+    see: 'Each layer has its own job. The next four stops go through them one at a time, from the back.',
+  },
+  {
+    label: 'Pixels',
+    sub: 'what it sees',
+    body: 'While you are talking, the daemon captures the screen and streams your voice and the screenshots to Gemini Live, using your own key. That is all that leaves your PC, and only while SkyFall is listening.',
+    see: 'The scan line is a capture. The status light turns cyan while it looks.',
+  },
+  {
+    label: 'Controls',
+    sub: 'UI Automation',
+    body: 'Pixels alone are guesswork, so SkyFall also asks Windows UI Automation what is in the front window. It gets each control\'s role, name and rectangle, and numbers them. The planner works from this list, and clicks go through accessibility where possible, which leaves your mouse alone.',
+    see: 'Each number is a real control: four edit fields, the Send button and Close.',
+  },
+  {
+    label: 'Plan',
+    sub: 'planner and safety rules',
+    body: 'Multi-step jobs go to the task planner. It reads the numbered list with a screenshot and returns a batch of steps in one go. The safety rules check every step: anything that sends, submits, buys or deletes waits for you. Simple window jobs like snapping or minimising never reach a model and finish locally in under 0.3 s.',
+    see: 'Steps 1 to 4 are typing, so they run. Step 5 sends, so it is held until you say yes.',
+  },
+  {
+    label: 'Overlay',
+    sub: 'notes, marks and its own pointer',
+    body: 'The overlay sits on top of everything. The status capsule shows what SkyFall is doing (blue working, cyan looking, amber needs you), notes appear beside what it is talking about, and it circles things as it speaks. Its own blue pointer shows where it is about to act.',
+    see: 'Approve the send, then move your mouse over the screen. Your input always wins: SkyFall stops at once. Pressing Esc twice stops everything.',
+  },
+  {
+    label: 'Back together',
+    sub: 'and it learns',
+    body: 'Seen from the front, the four layers are one screen again. SkyFall remembers how it got each job done in each app, so repeat jobs take fewer steps. A 30-task test set runs against a live SkyFall to check that it still does.',
+    see: '',
+  },
+];
+const LAYERS = [
+  { id: 'a', n: '01', name: 'Pixels', sub: 'screen capture' },
+  { id: 'b', n: '02', name: 'Controls', sub: 'UI Automation' },
+  { id: 'p', n: '03', name: 'Plan', sub: 'planner + safety' },
+  { id: 'c', n: '04', name: 'Overlay', sub: 'notes, marks, pointer' },
+];
+// The form's geometry on the 1600 x 1000 plate (shared with skyfall_panes.mjs)
+const FIELDS = [
+  ['Name', 300, 'Asha Kulkarni'],
+  ['Date', 400, 'Fri, 20 Dec · 8 pm'],
+  ['Guests', 500, '4'],
+  ['Notes', 600, 'Window seat if possible'],
+] as const;
+const PLAN = [
+  ['type', '1', 'Asha Kulkarni'],
+  ['type', '2', 'Fri, 20 Dec · 8 pm'],
+  ['type', '3', '4'],
+  ['type', '4', 'Window seat if possible'],
+  ['click', '5', 'Send'],
+] as const;
+---
+
+<Base title={`${p.title}: the screen in layers · ${profile.person.shortName}`} description={p.summary.split(/(?<=\.)\s/)[0]} world>
+  <section class="sf-open" aria-labelledby="sf-title">
+    <p class="sf-kicker">Project 08 <span aria-hidden="true">/</span> {p.year}</p>
+    <h1 id="sf-title">SkyFall</h1>
+    <p class="sf-lede">{p.summary}</p>
+    <p class="sf-how">Below, one spoken command, followed layer by layer. Scroll to turn the screen.</p>
+  </section>
+
+  <section class="sf-journey" data-sf aria-label="SkyFall, one command layer by layer">
+    <div class="sf-stage">
+      <div class="sf-view" data-view>
+        <img class="sf-sky" src={href('skyfall/sky-1920.webp')} srcset={`${href('skyfall/sky-960.webp')} 960w, ${href('skyfall/sky-1920.webp')} 1920w`} sizes="100vw" alt="" />
+        <div class="sf-dots" aria-hidden="true"></div>
+
+        <div class="sf-scene" aria-hidden="true">
+          <div class="sf-stack" data-stack>
+            {LAYERS.map((l) => (
+              <div class={`sf-layer sf-${l.id}`} data-layer={l.id}>
+                <img class="sf-plate" src={href(`skyfall/${l.id === 'a' ? 'pane-a' : 'pane-glass'}-1660.webp`)} srcset={img(l.id === 'a' ? 'pane-a' : 'pane-glass')} sizes="(max-width: 760px) 92vw, 64vw" alt="" />
+                <span class="sf-tag"><b>{l.n} {l.name}</b><small>{l.sub}</small></span>
+                <div class="sf-face">
+                  {l.id === 'a' && (
+                    <svg viewBox="0 0 1600 1000"><rect class="sf-scan" x="330" y="150" width="940" height="16" /><g class="sf-shutter"><path d="M320 140h80M320 140v80M1280 140h-80M1280 140v80M320 860h80M320 860v-80M1280 860h-80M1280 860v-80" /></g></svg>
+                  )}
+                  {l.id === 'b' && (
+                    <svg viewBox="0 0 1600 1000">
+                      <rect class="sf-win" x="330" y="150" width="940" height="700" rx="10" />
+                      <text class="sf-role" x="334" y="132">Window "Bistro · Book a table"</text>
+                      {FIELDS.map(([label, y], i) => (
+                        <g class="sf-ctl" data-i={i}>
+                          <rect x="540" y={y} width="560" height="56" rx="8" />
+                          <rect class="sf-num" x="478" y={y + 6} width="44" height="44" rx="10" />
+                          <text class="sf-n" x="500" y={y + 38}>{i + 1}</text>
+                          <text class="sf-role" x="1120" y={y + 36}>Edit "{label}"</text>
+                        </g>
+                      ))}
+                      <g class="sf-ctl" data-i="4">
+                        <rect x="540" y="712" width="180" height="60" rx="8" />
+                        <rect class="sf-num" x="478" y="720" width="44" height="44" rx="10" />
+                        <text class="sf-n" x="500" y="752">5</text>
+                        <text class="sf-role" x="740" y="750">Button "Send"</text>
+                      </g>
+                      <g class="sf-ctl" data-i="5">
+                        <rect x="1206" y="162" width="46" height="36" rx="6" />
+                        <rect class="sf-num" x="1144" y="158" width="44" height="44" rx="10" />
+                        <text class="sf-n" x="1166" y="190">6</text>
+                      </g>
+                    </svg>
+                  )}
+                  {l.id === 'p' && (
+                    <div class="sf-plan">
+                      <p class="sf-plan-head">"Book a table for four on Friday, window seat if they have one"</p>
+                      <ol role="list">
+                        {PLAN.map(([verb, n, what], i) => (
+                          <li class={i === 4 ? 'held' : ''} data-i={i}>
+                            <code>{verb} #{n}</code><span>{what}</span><em>{i === 4 ? 'waits for you' : 'ok'}</em>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                  {l.id === 'c' && (
+                    <svg viewBox="0 0 1600 1000">
+                      <g class="sf-capsule"><rect x="650" y="34" width="300" height="64" rx="32" /><circle data-dot cx="692" cy="66" r="13" /><text data-cap x="720" y="76">listening</text></g>
+                      {FIELDS.map(([, y, value], i) => (
+                        <text class="sf-typed" x="558" y={y + 39} data-i={i} data-n={value.length}>{value}</text>
+                      ))}
+                      <path class="sf-ring" pathLength="1" d="M758 742c0-38-58-64-128-64s-128 26-128 64 58 64 128 64 128-30 128-64c0-14-8-26-22-36" />
+                      <g class="sf-note"><rect x="780" y="688" width="430" height="108" rx="14" /><text x="804" y="732" class="b">Send the booking?</text><text x="804" y="770">Sending waits for your OK.</text></g>
+                      <g class="sf-pointer"><path d="M0 0v52l14-13 10 22 8-4-10-21 17-1z" /></g>
+                    </svg>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p class="sf-status" data-status aria-live="polite"></p>
+      </div>
+
+      <nav class="sf-rail" aria-label="Stops">
+        <ol role="list">
+          {STAGES.map((s, i) => (
+            <li><button type="button" data-goto={i}><span>{pad(i + 1)}</span><span class="sf-rail-label">{s.label}</span></button></li>
+          ))}
+        </ol>
+      </nav>
+
+      <ol class="sf-cards" role="list">
+        {STAGES.map((s, i) => (
+          <li class="sf-card" data-card={i}>
+            <p class="sf-step">{pad(i + 1)} of {pad(STAGES.length)}</p>
+            <h2>{s.label} <span>{s.sub}</span></h2>
+            <p>{s.body}</p>
+            {s.see && <p class="sf-see">{s.see}</p>}
+            {i === 5 && (
+              <p class="sf-actions">
+                <button type="button" data-approve>Approve the send</button>
+              </p>
+            )}
+            {i === STAGES.length - 1 && (
+              <>
+                <dl class="sf-metrics">
+                  {p.metrics.map((m) => (<div><dt>{m.label}</dt><dd>{m.value}</dd></div>))}
+                </dl>
+                <p class="sf-actions"><a href={p.repo} rel="noopener noreferrer">Source on GitHub ↗</a> <a href={href('#pin-skyfall')}>Back to the board</a></p>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .sf-cards, .sf-rail ol, .sf-plan ol { list-style: none; margin: 0; padding: 0; }
+  .sf-open, .sf-journey { --sf-ink: #14121c; --sf-bone: #f3ead8; --sf-blue: #4f8cff; --sf-cyan: #22c3e6; --sf-amber: #f5a524; --sf-mag: #e6458c; }
+  body:has(.sf-journey) { background: #0d0c1c; }
+  .sf-open { max-width: 60rem; margin: 0 auto; padding: calc(var(--pad) * 3) var(--pad) calc(var(--pad) * 1.5); color: var(--ink); }
+  .sf-kicker { font-family: var(--font-label); color: var(--ink-soft); font-size: var(--step--1); }
+  .sf-open h1 {
+    font-family: var(--font-display); font-size: clamp(3.4rem, 12vw, 9rem); line-height: .9; margin: .1em 0 .25em;
+    color: var(--sf-bone); text-shadow: -4px 0 0 var(--sf-cyan), 5px 6px 0 var(--sf-mag);
+  }
+  .sf-lede { max-width: 62ch; font-size: var(--step-1, 1.15rem); line-height: 1.5; }
+  .sf-how { color: var(--ink-soft); margin-top: 1rem; }
+
+  .sf-journey { position: relative; height: calc(var(--stages) * 120svh); }
+  .sf-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .sf-view { position: absolute; inset: 0; }
+  .sf-sky { position: absolute; inset: -4% -4% -4% -4%; width: 108%; height: 108%; object-fit: cover; transform: translate3d(0, calc(var(--sky, 0) * -3%), 0); }
+  /* the print's dot screen over the painted sky, densest at the horizon */
+  .sf-dots {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5;
+    background: radial-gradient(circle, rgba(40, 10, 60, .5) 1.1px, transparent 1.6px) 0 0 / 7px 7px;
+    mask: linear-gradient(to top, #000, transparent 70%);
+  }
+  .sf-scene { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 42%; padding-bottom: 14svh; }
+  .sf-stack {
+    --w: min(64vw, 128svh * 0.62);
+    position: relative; width: var(--w); aspect-ratio: 1660 / 1037; transform-style: preserve-3d;
+  }
+  .sf-layer { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform, opacity; }
+  .sf-plate { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sf-layer:not(.sf-a) .sf-plate { opacity: .9; }
+  .sf-layer:not(.sf-a)::before {
+    /* the glass: a cold rim and one painted sheen stroke */
+    content: ''; position: absolute; inset: 1.8%; border: 2px solid rgba(120, 200, 255, .55); border-radius: 6px;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .09) 31%, rgba(255, 255, 255, .03) 44%, transparent 45%),
+      rgba(40, 70, 130, var(--fill, .12));
+    box-shadow: inset 0 0 40px rgba(80, 160, 255, .12);
+  }
+  .sf-face { position: absolute; inset: 1.78% 1.81%; }
+  .sf-face svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* comic name tags, printed slightly off register */
+  .sf-tag {
+    position: absolute; left: 2%; top: -3.2em; display: grid; padding: .35em .7em; background: var(--sf-bone); color: var(--sf-ink);
+    border: 2px solid var(--sf-ink); box-shadow: -2px 0 0 var(--sf-cyan), 4px 4px 0 var(--sf-mag); font-family: var(--font-label);
+    font-size: clamp(.66rem, .5rem + .5vw, .9rem); line-height: 1.15; white-space: nowrap; opacity: var(--tag, 0); transform: rotate(-2deg);
+  }
+  .sf-tag small { font-weight: 400; }
+
+  /* ---- layer 01: pixels. A capture sweeps down the window, on twos */
+  .sf-scan { fill: var(--sf-cyan); opacity: 0; mix-blend-mode: screen; }
+  .sf-shutter path { fill: none; stroke: var(--sf-cyan); stroke-width: 8; opacity: 0; }
+  .on .sf-scan { animation: sf-scan 1.6s steps(19) infinite; }
+  .on .sf-shutter path { animation: sf-blink 1.6s steps(1) infinite; }
+  @keyframes sf-scan { 0% { opacity: .75; transform: translateY(0); } 92% { opacity: .75; transform: translateY(684px); } 100% { opacity: 0; transform: translateY(684px); } }
+  @keyframes sf-blink { 0%, 88% { opacity: 0; } 90%, 100% { opacity: 1; } }
+
+  /* ---- layer 02: controls. Rectangles and numbers only, no pixels */
+  .sf-b rect { fill: none; stroke: var(--sf-cyan); stroke-width: 4; }
+  .sf-b .sf-win { stroke-dasharray: 18 12; }
+  .sf-b .sf-num { fill: var(--sf-cyan); stroke: var(--sf-ink); stroke-width: 3; }
+  .sf-b .sf-n { fill: var(--sf-ink); font: 700 28px Consolas, monospace; text-anchor: middle; }
+  .sf-b .sf-role { fill: var(--sf-cyan); font: 22px Consolas, monospace; }
+  .sf-ctl { opacity: var(--show, 1); }
+  .on .sf-ctl { animation: sf-pop .5s steps(3) both; animation-delay: calc(var(--i) * 250ms); }
+  @keyframes sf-pop { 0% { opacity: 0; transform: translate(-14px, 6px); } 100% { opacity: 1; transform: none; } }
+
+  /* ---- layer 03: the plan, a batch of steps checked by the safety rules */
+  .sf-plan {
+    position: absolute; inset: 14% 22% 14% 22%; padding: 3% 4%; color: var(--sf-bone); font-family: var(--font-label);
+    font-size: clamp(.5rem, .2rem + .9vw, 1.05rem); background: rgba(14, 12, 30, .72); border: 2px solid var(--sf-blue);
+    box-shadow: 6px 6px 0 rgba(79, 140, 255, .35);
+  }
+  .sf-plan-head { font-style: italic; margin-bottom: .8em; color: #cfd8ff; }
+  .sf-plan ol { display: grid; gap: .45em; }
+  .sf-plan li { display: grid; grid-template-columns: 6.5em 1fr auto; gap: .8em; align-items: baseline; border-bottom: 1px dashed rgba(207, 216, 255, .3); padding-bottom: .3em; }
+  .sf-plan code { color: var(--sf-cyan); font-family: Consolas, monospace; }
+  .sf-plan em { font-style: normal; font-size: .85em; color: #8fe39b; }
+  .sf-plan li.held em { color: var(--sf-ink); background: var(--sf-amber); padding: .05em .5em; }
+  .sf-journey[data-approved] .sf-plan li.held em { background: #8fe39b; }
+  .on .sf-plan li { animation: sf-pop .5s steps(3) both; animation-delay: calc(var(--i) * 280ms + 200ms); }
+
+  /* ---- layer 04: the overlay */
+  .sf-capsule rect { fill: var(--sf-ink); }
+  .sf-capsule circle { fill: var(--dot, var(--sf-blue)); }
+  .sf-capsule text { fill: var(--sf-bone); font: 600 28px 'Segoe UI', system-ui, sans-serif; }
+  .sf-typed { font: 600 30px 'Segoe UI', system-ui, sans-serif; fill: var(--sf-bone); stroke: var(--sf-ink); stroke-width: 3px; paint-order: stroke; }
+  .sf-ring { fill: none; stroke: var(--sf-amber); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .sf-note rect { fill: var(--sf-bone); stroke: var(--sf-amber); stroke-width: 5; }
+  .sf-note text { fill: var(--sf-ink); font: 24px 'Segoe UI', system-ui, sans-serif; }
+  .sf-note text.b { font-weight: 600; font-size: 27px; }
+  .sf-pointer path { fill: var(--sf-blue); stroke: var(--sf-bone); stroke-width: 3; }
+  .sf-pointer { transform: translate(672px, 752px) scale(1.15); }
+  .sf-c.on .sf-typed { clip-path: inset(0 100% 0 0); animation: sf-type .9s steps(var(--n)) both; animation-delay: calc(var(--i) * 600ms + 300ms); }
+  .sf-c.on .sf-ring { animation: sf-draw .9s steps(8) 2.8s both; }
+  .sf-c.on .sf-note { animation: sf-pop .4s steps(2) 3.4s both; }
+  .sf-c.on .sf-pointer { animation: sf-walk 4.2s steps(26) both; }
+  @keyframes sf-type { to { clip-path: inset(0 0 0 0); } }
+  @keyframes sf-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes sf-walk {
+    0% { transform: translate(1180px, 120px) scale(1.15); }
+    14% { transform: translate(1030px, 330px) scale(1.15); } 28% { transform: translate(900px, 430px) scale(1.15); }
+    42% { transform: translate(640px, 530px) scale(1.15); } 56% { transform: translate(880px, 630px) scale(1.15); }
+    100% { transform: translate(672px, 752px) scale(1.15); }
+  }
+  .sf-journey[data-stopped] .sf-c * { animation-play-state: paused !important; }
+  .sf-journey[data-stopped] .sf-pointer path { fill: #8a8794; }
+  .sf-journey[data-approved] .sf-note { display: none; }
+  .sf-journey[data-approved] .sf-ring { stroke: var(--sf-blue); }
+
+  .sf-status {
+    position: absolute; left: 50%; top: calc(var(--masthead, 64px) + 8px); transform: translateX(-50%); margin: 0; padding: .35em .9em;
+    background: var(--sf-ink); color: var(--sf-bone); border-radius: 99px; font-family: var(--font-label); font-size: var(--step--1);
+    display: flex; gap: .55em; align-items: center; white-space: nowrap;
+  }
+  .sf-status::before { content: ''; width: .7em; height: .7em; border-radius: 50%; background: var(--dot, var(--sf-blue)); box-shadow: 0 0 10px var(--dot, var(--sf-blue)); }
+  .sf-status:empty { display: none; }
+
+  /* ---- cards: caption boxes */
+  .sf-cards { position: absolute; left: var(--pad); bottom: var(--pad); width: min(30rem, 100% - 2 * var(--pad)); display: grid; }
+  .sf-card {
+    grid-area: 1 / 1; align-self: end; background: var(--sf-bone); color: var(--sf-ink); border: 2.5px solid var(--sf-ink);
+    padding: 1rem 1.15rem 1.1rem; box-shadow: -3px 0 0 var(--sf-cyan), 7px 7px 0 var(--sf-mag);
+    opacity: 0; visibility: hidden; transform: translateY(10px) rotate(-.6deg); transition: opacity 166ms steps(2), transform 166ms steps(2), visibility 0s 166ms;
+    font-size: clamp(.86rem, .8rem + .2vw, 1rem); line-height: 1.45;
+  }
+  .sf-card.is-on { opacity: 1; visibility: visible; transform: rotate(-.6deg); transition-delay: 0s; }
+  .sf-card h2 { font-family: var(--font-display); font-size: clamp(1.35rem, 1rem + 1.4vw, 2rem); line-height: 1.05; margin: .1em 0 .45em; }
+  .sf-card h2 span { display: block; font-family: var(--font-label); font-size: .5em; font-weight: 600; color: #6a3f78; margin-top: .2em; }
+  .sf-step { font-family: var(--font-label); font-size: .78em; color: #6a6476; }
+  .sf-see { margin-top: .6em; padding-top: .55em; border-top: 1.5px dashed rgba(20, 18, 28, .35); color: #3c3748; }
+  .sf-actions { display: flex; flex-wrap: wrap; gap: .7em 1.2em; margin-top: .8em; }
+  .sf-actions button, .sf-actions a {
+    font: inherit; font-weight: 700; color: var(--sf-ink); background: var(--sf-amber); border: 2px solid var(--sf-ink);
+    padding: .35em .8em; box-shadow: 3px 3px 0 var(--sf-ink); cursor: pointer; text-decoration: none;
+  }
+  .sf-actions a + a { background: transparent; box-shadow: none; border-color: transparent; text-decoration: underline; padding-inline: 0; }
+  .sf-actions button[disabled] { background: #8fe39b; cursor: default; }
+  .sf-metrics { display: grid; gap: .25em; margin-top: .7em; font-size: .9em; }
+  .sf-metrics div { display: flex; gap: .6em; } .sf-metrics dt { color: #6a6476; min-width: 8.5em; } .sf-metrics dd { font-weight: 700; }
+
+  .sf-rail { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); }
+  .sf-rail ol { display: grid; gap: .3rem; }
+  .sf-rail button { display: flex; gap: .6em; align-items: center; background: none; border: 0; color: rgba(243, 234, 216, .6); font: 600 .8rem var(--font-label); cursor: pointer; padding: .25em 0; }
+  .sf-rail button[aria-current] { color: var(--sf-bone); }
+  .sf-rail button[aria-current] span:first-child { background: var(--sf-bone); color: var(--sf-ink); }
+  .sf-rail button span:first-child { border: 1.5px solid currentColor; padding: .05em .35em; }
+  .sf-rail-label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .2s; }
+  .sf-rail button:hover .sf-rail-label, .sf-rail button:focus-visible .sf-rail-label, .sf-rail button[aria-current] .sf-rail-label { max-width: 12em; }
+
+  @media (min-width: 761px) {
+    /* the caption sits bottom left, so the screen takes the space to its right */
+    .sf-scene { padding: 8svh 7rem 8svh calc(var(--pad) + min(30rem, 36vw)); }
+    .sf-stack { --w: min(100%, 100svh); }
+    .sf-cards { width: min(30rem, 36vw - var(--pad)); }
+  }
+  @media (max-width: 760px) {
+    .sf-stack { --w: 76vw; }
+    .sf-scene { align-items: start; padding: 22svh 0 0; }
+    .sf-rail { display: none; }
+    .sf-cards { left: .6rem; right: .6rem; bottom: .6rem; width: auto; }
+    .sf-card { padding: .8rem .9rem; font-size: .84rem; }
+    .sf-see { display: none; }
+    .sf-card.is-on .sf-see { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sf-journey *, .sf-journey *::before { animation: none !important; transition: none !important; }
+    .sf-c .sf-typed { clip-path: none; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-sf]')!;
+  const view = root.querySelector<HTMLElement>('[data-view]')!;
+  const stack = root.querySelector<HTMLElement>('[data-stack]')!;
+  const layers = [...root.querySelectorAll<HTMLElement>('[data-layer]')];
+  const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+  const rail = [...root.querySelectorAll<HTMLButtonElement>('[data-goto]')];
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const capDot = root.querySelector<SVGCircleElement>('[data-dot]')!;
+  const capText = root.querySelector<SVGTextElement>('[data-cap]')!;
+  const approve = root.querySelector<HTMLButtonElement>('[data-approve]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const N = cards.length;
+  // The site's CSP forbids inline style attributes; set the custom properties through the CSSOM instead.
+  root.style.setProperty('--stages', String(N));
+  root.querySelectorAll<HTMLElement | SVGElement>('[data-i]').forEach((el) => {
+    el.style.setProperty('--i', el.dataset.i!);
+    if (el.dataset.n) el.style.setProperty('--n', el.dataset.n);
+  });
+
+  // Layer order from the back: pixels, controls, plan, overlay. Spread is in stack widths.
+  const Z = [-1.5, -0.5, 0.5, 1.5];
+  // Camera keyframes per stop: turn (deg), tilt (deg), spread, focus (layer index or -1), and how visible each layer is.
+  type Key = { ry: number; rx: number; spread: number; focus: number; show: number[] };
+  const front = { ry: 0, rx: 0, spread: 0, focus: -1, show: [1, 0, 0, 1] };
+  const KEYS: Key[] = [
+    front,
+    { ry: -56, rx: 9, spread: 0.3, focus: -1, show: [1, 1, 1, 1] },
+    // layers behind the one in focus stay faintly visible; layers in front of it all but vanish
+    { ry: -24, rx: 5, spread: 0.3, focus: 0, show: [1, 0.05, 0.04, 0.04] },
+    { ry: -24, rx: 5, spread: 0.3, focus: 1, show: [0.18, 1, 0.04, 0.04] },
+    { ry: -24, rx: 5, spread: 0.3, focus: 2, show: [0.12, 0.18, 1, 0.04] },
+    { ry: -14, rx: 3, spread: 0.3, focus: 3, show: [0.45, 0.1, 0.06, 1] },
+    front,
+  ];
+  const STATUS: [string, string][] = [
+    ['listening', '#4f8cff'],
+    ['', ''],
+    ['looking', '#22c3e6'],
+    ['reading the window', '#22c3e6'],
+    ['thinking', '#4f8cff'],
+    ['needs you', '#f5a524'],
+    ['done', '#4f8cff'],
+  ];
+  const ease = (t: number) => t * t * (3 - 2 * t);
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  let stage = -1;
+  function frame() {
+    const r = root.getBoundingClientRect();
+    const run = r.height - innerHeight;
+    let p = Math.min(N - 1, Math.max(0, (-r.top / run) * (N - 1)));
+    // hold each stop for a while, travel between them
+    const i = Math.floor(p), f = p - i;
+    let t = Math.min(1, Math.max(0, (f - 0.35) / 0.55));
+    if (still.matches) t = t < 0.5 ? 0 : 1;
+    const a = KEYS[i], b = KEYS[Math.min(N - 1, i + 1)], k = ease(t);
+    const w = stack.offsetWidth;
+    const spread = mix(a.spread, b.spread, k) * w;
+    const fa = a.focus < 0 ? 0 : -Z[a.focus] * a.spread * w, fb = b.focus < 0 ? 0 : -Z[b.focus] * b.spread * w;
+    // turn first, then slide along the turned axis, so the layer in focus sits at the centre of the turn
+    stack.style.transform = `rotateX(${mix(a.rx, b.rx, k)}deg) rotateY(${mix(a.ry, b.ry, k)}deg) translateZ(${mix(fa, fb, k)}px)`;
+    layers.forEach((el, j) => {
+      el.style.transform = `translateZ(${Z[j] * spread}px)`;
+      el.style.opacity = String(mix(a.show[j], b.show[j], k));
+      el.style.setProperty('--tag', String(Math.max(0, mix(a.spread ? 1 : 0, b.spread ? 1 : 0, k)) * (mix(a.show[j], b.show[j], k) > 0.5 ? 1 : 0.25)));
+    });
+    root.style.setProperty('--sky', String(p / (N - 1)));
+    const s = Math.round(p);
+    if (s !== stage) setStage(s);
+  }
+  function setStage(s: number) {
+    stage = s;
+    cards.forEach((c, j) => c.classList.toggle('is-on', j === s));
+    rail.forEach((b, j) => (j === s ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+    // restart a layer's own animation each time its stop is reached
+    const on = [2, 3, 4, 5].indexOf(s);
+    layers.forEach((el, j) => {
+      if (j === on) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+      else el.classList.remove('on');
+    });
+    showStatus();
+  }
+  function showStatus() {
+    let [text, col] = STATUS[stage] ?? ['', ''];
+    if (stage === 5 && root.hasAttribute('data-approved')) [text, col] = ['working', '#4f8cff'];
+    if (root.hasAttribute('data-stopped')) [text, col] = ['stopped · your turn', '#8a8794'];
+    status.textContent = text;
+    status.style.setProperty('--dot', col);
+    capText.textContent = text || 'listening';
+    capDot.style.fill = col || '#4f8cff';
+  }
+
+  approve.addEventListener('click', () => {
+    root.setAttribute('data-approved', '');
+    approve.disabled = true;
+    approve.textContent = 'Approved: sent';
+    showStatus();
+  });
+  // Your input always wins: moving the mouse over the screen (or touching it) stops SkyFall until you go still.
+  let quiet = 0, last: [number, number] | null = null;
+  function takeOver() {
+    if (stage !== 5) return;
+    root.setAttribute('data-stopped', '');
+    showStatus();
+    clearTimeout(quiet);
+    quiet = window.setTimeout(() => { root.removeAttribute('data-stopped'); showStatus(); }, 1600);
+  }
+  view.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (last && Math.hypot(e.clientX - last[0], e.clientY - last[1]) > 6) takeOver();
+    last = [e.clientX, e.clientY];
+  });
+  view.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') takeOver(); });
+  let escAt = 0;
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || stage !== 5) return;
+    if (performance.now() - escAt < 1000) takeOver();
+    escAt = performance.now();
+  });
+
+  rail.forEach((b, j) =>
+    b.addEventListener('click', () => {
+      const r = root.getBoundingClientRect();
+      const y = scrollY + r.top + (j / (N - 1)) * (r.height - innerHeight);
+      scrollTo({ top: y, behavior: still.matches ? 'instant' : 'smooth' });
+    }),
+  );
+
+  let raf = 0;
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; frame(); }); };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  still.addEventListener('change', schedule);
+  frame();
+</script>

@@ -8,8 +8,11 @@ export const papers = [
   ['ai-calc', -460, 675, 194, 161, 5, 11, 'pin'],
   ['fake-news', 560, 209, 340, 216, 6, 14, 'pin'],
   ['dsa-prep', 625, 598, 182, 236, 9, 10, 'pin'],
+  ['skyfall', -295, 700, 116, 186, -3, 10, 'pin'],
 ];
-export const order = [0, 4, 1, 3, 2, 6, 5];
+export const order = [0, 4, 7, 1, 3, 2, 6, 5];
+// Artwork index of paper i. Indices 7-12 belong to the journal, notes and labels.
+export const art = (i) => (i < 7 ? i : i + 6);
 // Pixel rectangles on a square 3072px atlas. Leave a bleed border for mipmaps.
 export const rects = [
   [8, 8, 938, 1190],
@@ -25,8 +28,10 @@ export const rects = [
   [2250, 1932, 800, 464],
   [2250, 2412, 800, 442],
   [1344, 1656, 1660, 252],
+  [8, 2816, 330, 528],
 ];
 export const atlasSize = 3072;
+export const atlasHeight = 3352;
 
 export const stops = ['home', ...order.map((i) => papers[i][0]), 'research', 'about', 'contact'];
 

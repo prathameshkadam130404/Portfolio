@@ -61,6 +61,14 @@ const trials: Record<string, Trial> = {
       'Mark the solution complete. The problem stays in the practice record.',
     ],
   },
+  skyfall: {
+    label: 'Your hand on the mouse',
+    states: ['Still', 'Nudged', 'Moving'],
+    descriptions: [
+      'SkyFall circles the field it means and moves its own pointer there to click.',
+      'It sees the input, finishes nothing new and waits.',
+    ],
+  },
 };
 export function mountTrials(bench: HTMLElement) {
   for (const details of bench.querySelectorAll<HTMLElement>('[data-trial]')) {

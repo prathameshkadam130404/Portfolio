@@ -2,15 +2,18 @@
 import {works} from '../data/workshop';
 import {order} from '../bench/layout.mjs';
 const sorted=order.map((i:number)=>works[i]);
-const visit = [
- 'Trace a rejected source',
- 'Watch two agents solve a triangle',
- 'Look inside the turbofan',
- 'Follow a batch of requests',
- 'Watch an agent save its work',
- 'Explore the revision tree',
- 'See how a claim is checked',
-];
+const visit: Record<string, string> = {
+ acr: 'Trace a rejected source',
+ 'ai-calc': 'Watch two agents solve a triangle',
+ skyfall: 'Fall through the screen with one command',
+ mlops: 'Look inside the turbofan',
+ gateway: 'Follow a batch of requests',
+ governor: 'Watch an agent save its work',
+ 'dsa-prep': 'Explore the revision tree',
+ 'fake-news': 'See how a claim is checked',
+};
+const count = String(sorted.length).padStart(2, '0');
+const last = sorted.length - 1;
 ---
 <section id="work" aria-label="Projects" tabindex="-1">
  {sorted.map((p,i)=>(
@@ -18,15 +21,15 @@ const visit = [
      <div class="spread">
        <div class="stepper">
           <a href={i?'#pin-'+sorted[i-1].id:'#cover'} aria-label={i?'Previous project':'Full board'}>←</a>
-          <button type="button" data-list>Projects &nbsp; 0{i+1} / 07</button>
-          <a href={i===6?'#research':'#pin-'+sorted[i+1].id} aria-label={i===6?'Research':'Next project'}>→</a>
+          <button type="button" data-list>Projects &nbsp; 0{i+1} / {count}</button>
+          <a href={i===last?'#research':'#pin-'+sorted[i+1].id} aria-label={i===last?'Research':'Next project'}>→</a>
        </div>
        <h2 id={'title-'+p.id}>{p.name}</h2>
        <p>{p.summary}</p>
        <div class="links">
         <a class="action launch" href={p.url} data-visit={p.id}>
           <svg aria-hidden="true" width="24" height="27" viewBox="0 0 24 27"><path fill="currentColor" d="M2 1 23 13 2 26Z" /></svg>
-          <span><strong>{visit[i]}</strong><small>Open interactive 3D project</small></span>
+          <span><strong>{visit[p.id]}</strong><small>Open interactive 3D project</small></span>
         </a>
         <a class="plain" href={p.repo}>Source ↗</a>
        </div>

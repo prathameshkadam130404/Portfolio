@@ -138,6 +138,35 @@
       "summary": "A Python practice companion for data-structures and algorithms interview preparation — organized problem tracking and structured revision.",
       "metrics": [],
       "stack": ["Python", "DSA"]
+    },
+    {
+      "id": "skyfall",
+      "title": "SkyFall — Voice Desktop Agent for Windows",
+      "year": 2026,
+      "flagship": false,
+      "repo": "https://github.com/prathameshkadam130404/SkyFall",
+      "summary": "A voice assistant for Windows 11 that sees the screen and uses apps for you. A Rust daemon handles screen capture, UI Automation, input and the on-screen overlay; a Python brain runs the Gemini Live voice session, the task planner, the safety policy and learning. The two talk MessagePack over localhost. Window control runs locally in under 0.3 s, risky steps wait for your OK, and moving your mouse always takes control back.",
+      "metrics": [
+        {
+          "label": "window control",
+          "value": "local, under 0.3 s"
+        },
+        {
+          "label": "evals",
+          "value": "30-task test set"
+        },
+        {
+          "label": "safety",
+          "value": "Esc twice stops everything"
+        }
+      ],
+      "stack": [
+        "Rust",
+        "Python",
+        "Gemini Live",
+        "UI Automation",
+        "Direct2D"
+      ]
     }
   ],
   "research": [

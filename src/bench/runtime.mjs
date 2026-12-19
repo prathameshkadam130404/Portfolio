@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { build } from './scene.mjs';
 import { makeKey, lens, framing, aim, between, sheetBounds } from './camera.mjs';
-import { order } from './layout.mjs';
+import { order, art } from './layout.mjs';
+const N = order.length;
 import { gouache } from './gouache.mjs';
 import { vertex, fragment, cast, quad, finish } from './paint.mjs';
 
@@ -42,7 +43,7 @@ export async function start(wall, small, articles, startPoint, onLoss, placePins
   texture.minFilter = T.LinearMipMapLinearFilter;
   texture.magFilter = T.LinearFilter;
   texture.needsUpdate = true;
-  const response = new Float32Array(7);
+  const response = new Float32Array(14);
   const mat = new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -108,10 +109,10 @@ export async function start(wall, small, articles, startPoint, onLoss, placePins
     pointer = new T.Vector2();
   const targets = [...sheets];
   for (const [name, action] of [
-    ['Page -1', 7],
-    ['Page 1', 7],
-    ['Pocket notes', 8],
-    ['Contact card', 9],
+    ['Page -1', N],
+    ['Page 1', N],
+    ['Pocket notes', N + 1],
+    ['Contact card', N + 2],
   ]) {
     const o = parts[name].children.find((o) => o.isMesh);
     o.userData.section = action;
@@ -173,7 +174,7 @@ export async function start(wall, small, articles, startPoint, onLoss, placePins
     cur += diff * (paused ? 1 : 1 - Math.exp(-dt * 13));
     if (Math.abs(target - cur) < 0.001) cur = target;
     const index = Math.floor(cur);
-    const active = cur > 0.6 && cur < 7.46 ? Math.round(cur) - 1 : -1;
+    const active = cur > 0.6 && cur < N + 0.46 ? Math.round(cur) - 1 : -1;
     x += (mouseX - x) * damping;
     y += (mouseY - y) * damping;
     arrival = entry < 0 ? 0 : Math.min(1, arrival + dt / 0.305);
@@ -189,7 +190,7 @@ export async function start(wall, small, articles, startPoint, onLoss, placePins
     aim(camera, current, time, x, y, paused ? 0 : active < 0 ? 1 : 0.22);
     mat.uniforms.clock.value = time;
     press.uniforms.velocity.value = paused ? 0 : Math.min(1, Math.abs(diff) * 4 + (zoom - 1) * 2);
-    for (let j = 0; j < 7; j++) {
+    for (let j = 0; j < N; j++) {
       const i = order[j],
         trial = trials[j].open;
       const targetValue = trial
@@ -199,7 +200,7 @@ export async function start(wall, small, articles, startPoint, onLoss, placePins
           : active === j
             ? 0.78
             : 0;
-      response[i] += (targetValue - response[i]) * damping;
+      response[art(i)] += (targetValue - response[art(i)]) * damping;
       const leaf = parts['Print ' + i];
       const rot = paused ? 0 : -(j === hover ? 0.023 : active === j ? 0.012 : 0);
       const previous = leaf.rotation.x;
@@ -210,7 +211,7 @@ export async function start(wall, small, articles, startPoint, onLoss, placePins
     // A small lift about the spine keeps the paper attached to the binding.
     for (const side of [-1, 1]) {
       const leaf = parts['Page ' + side];
-      const curl = paused ? 0 : 0.006 + 0.005 * Math.sin(time * 0.93 + side) + (hover === 7 ? 0.023 : 0);
+      const curl = paused ? 0 : 0.006 + 0.005 * Math.sin(time * 0.93 + side) + (hover === N ? 0.023 : 0);
       leaf.rotation.y = -side * curl;
       leaf.position.z = 22 + 105 * Math.sin(curl);
     }

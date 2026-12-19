@@ -1,5 +1,6 @@
 import { pins } from './pins.mjs';
-import { stops } from './layout.mjs';
+import { stops, order } from './layout.mjs';
+const N = order.length;
 
 // Keep page navigation and the still edition available independently of WebGL.
 export function mount() {
@@ -144,7 +145,7 @@ export function mount() {
       if (!hoverLabel.hidden) {
         hoverLabel.textContent =
           'Open ' +
-          (i >= 7 ? ['Research', 'About', 'Contact'][i - 7] : articles[i].querySelector('h2').textContent) +
+          (i >= N ? ['Research', 'About', 'Contact'][i - N] : articles[i].querySelector('h2').textContent) +
           ' ↗';
         hoverLabel.style.left =
           Math.max(8, Math.min(innerWidth - hoverLabel.offsetWidth - 18, e.clientX + 19)) + 'px';
@@ -181,7 +182,7 @@ export function mount() {
     const i = hit(e);
     if (i < 0) return;
     e.preventDefault();
-    if (i >= 7) {
+    if (i >= N) {
       document.querySelector('.compass-bar a[href="#' + stops[i + 1] + '"]')?.click();
       return;
     }

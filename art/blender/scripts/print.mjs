@@ -2,12 +2,12 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { rects, atlasSize } from '../../../src/bench/layout.mjs';
+import { rects, atlasSize, atlasHeight } from '../../../src/bench/layout.mjs';
 const { createCanvas } = createRequire(process.cwd() + '/.astro/illustration/package.json')(
   '@napi-rs/canvas',
 );
 const { person, contact } = JSON.parse(readFileSync('src/data/profile.json'));
-const ctx = createCanvas(atlasSize, atlasSize),
+const ctx = createCanvas(atlasSize, atlasHeight),
   c = ctx.getContext('2d');
 const black = '#24212b',
   red = '#ac241b',
@@ -326,19 +326,20 @@ sheet(6, 192, 236, '#efce93', () => {
 for (let i = 0; i < 2; i++)
   sheet(7 + i, 205, 284, '#f4dfba', () => {
     grid(205, 284, 6, '#6b83a250');
-    text(i ? 'The ρ-exponent map' : 'Quantum kernels', 15, 32, 17, pen, black, 'left', true, 0, 176);
+    text(i ? 'The ρ-exponent map' : 'Fake news paper', 15, 32, 17, pen, black, 'left', true, 0, 176);
     under(14, 39, 153);
     if (!i) {
-      text('Kᵢⱼ = |⟨φ(xᵢ) | φ(xⱼ)⟩|²', 18, 67, 14, serif, blue, 'left', false, 0, 172);
-      for (let a = 0; a < 12; a++)
-        for (let b = 0; b < 12; b++) {
-          c.globalAlpha =
-            0.09 + 0.86 * Math.exp(-Math.abs(a - b) * 0.54) + 0.23 * Math.pow(Math.cos((a + b) * 3.6), 8);
-          box(39 + a * 10, 86 + b * 10, 9.8, 9.8, blue, 1, true);
-        }
-      c.globalAlpha = 1;
-      text('Bell decomposition', 19, 232, 13, pen);
-      text('Under review', 19, 254, 13, mono, red);
+      // the fake-news paper: text features and 27 speaker-credibility features feed one classifier
+      text('TF-IDF + 27 speaker features', 18, 66, 12, serif, blue, 'left', false, 0, 172);
+      for (let j = 0; j < 9; j++) {
+        const h = 18 + 70 * Math.abs(Math.sin(j * 1.9 + 0.4));
+        box(26 + j * 17, 186 - h, 11, h, j < 4 ? blue : red, 1, true);
+      }
+      line([20, 187, 184, 187], black, 1.2);
+      text('text', 40, 203, 10, mono);
+      text('speaker', 112, 203, 10, mono);
+      text('XGBoost on LIAR', 19, 232, 13, pen);
+      text('Submitted 2024', 19, 254, 13, mono, red);
     } else {
       text('ρ = ‖A‖F / ‖A‖', 18, 66, 16, serif, blue);
       line([25, 86, 25, 193, 179, 193], black, 1.2);
@@ -380,6 +381,41 @@ sheet(12, 830, 126, '#c7cbd0', () => {
     if (i % 10 === 0) text(String(i), 7 + i * 5.27, 65, 17, mono);
   }
   text('0.02 mm', 425, 106, 19, mono);
+});
+// SkyFall: a voice assistant that reads the screen, numbers its controls and clicks for you.
+sheet(13, 116, 186, '#a8c4e0', () => {
+  text('SkyFall', 9, 46, 18, pen, black, 'left', true, -0.03, 96);
+  under(9, 52, 82);
+  // the status capsule at the top of the screen
+  c.fillStyle = '#24212b';
+  c.beginPath();
+  c.roundRect(30, 58, 56, 13, 6.5);
+  c.fill();
+  ring(38, 64.5, 3, '#3f7ff0', 1, true);
+  text('listening', 45, 68, 7.5, mono, white);
+  // the front window, its controls numbered from UI Automation
+  box(10, 78, 96, 74, black, 1.1);
+  line([10, 85, 106, 85], black, 1);
+  for (const [i, y] of [[1, 92], [2, 107], [3, 122]]) {
+    text(String(i), 15, y + 7, 8, mono, blue);
+    box(24, y, 62 - (i === 3 ? 26 : 0), 10, black, 0.8);
+  }
+  box(24, 137, 30, 10, black, 0.9, false);
+  text('Send', 28, 145, 7.5, mono);
+  // its own pointer, about to click
+  c.fillStyle = black;
+  c.beginPath();
+  c.moveTo(70, 111);
+  c.lineTo(70, 127);
+  c.lineTo(74.5, 123);
+  c.lineTo(78, 130);
+  c.lineTo(80.5, 129);
+  c.lineTo(77, 122);
+  c.lineTo(82, 121.5);
+  c.closePath();
+  c.fill();
+  text('Ctrl + Space', 10, 166, 9, mono);
+  text('your mouse wins', 10, 180, 10.5, pen, red);
 });
 mkdirSync('public/bench', { recursive: true });
 await sharp(ctx.toBuffer('image/png'))

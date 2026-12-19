@@ -5,7 +5,6 @@ import { works } from '../data/workshop';
 
 const { person, contact, experience, education, certifications, skills } = profile;
 const rho = profile.research.find((r) => r.id === 'rho-map')!;
-const kernel = profile.research.find((r) => r.id === 'quantum-kernel')!;
 const news = profile.research.find((r) => r.id === 'fake-news-paper')!;
 const chapters = [
   ['The question', rho.facts!.question],
@@ -47,14 +46,6 @@ const history = [
           Explore the map <span aria-hidden="true">↗</span>
         </a>
       </article>
-      <details>
-        <summary>Quantum kernels</summary>
-        <article>
-          <p class="mono">{kernel.status}</p>
-          <h3>{kernel.title}</h3>
-          <p>{kernel.abstract}</p>
-        </article>
-      </details>
       <details>
         <summary>Fake news detection</summary>
         <article>
