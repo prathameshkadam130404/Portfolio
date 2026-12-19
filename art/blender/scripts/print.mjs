@@ -402,18 +402,32 @@ sheet(13, 116, 186, '#a8c4e0', () => {
   }
   box(24, 137, 30, 10, black, 0.9, false);
   text('Send', 28, 145, 7.5, mono);
-  // its own pointer, about to click
-  c.fillStyle = black;
-  c.beginPath();
-  c.moveTo(70, 111);
-  c.lineTo(70, 127);
-  c.lineTo(74.5, 123);
-  c.lineTo(78, 130);
-  c.lineTo(80.5, 129);
-  c.lineTo(77, 122);
-  c.lineTo(82, 121.5);
-  c.closePath();
+  // its own pointer, as SkyFall's overlay draws it: dark rounded arrowhead with a white keyline
+  c.save();
+  c.translate(70, 111);
+  c.scale(0.78, 0.78);
+  const head = () => {
+    c.beginPath();
+    c.moveTo(1.6, 1.6);
+    c.lineTo(18, 6.5);
+    c.lineTo(10, 10);
+    c.lineTo(6.5, 18);
+    c.closePath();
+  };
+  c.lineJoin = 'round';
+  head();
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 5.5;
+  c.stroke();
+  c.fillStyle = '#ffffff';
   c.fill();
+  head();
+  c.strokeStyle = '#050507';
+  c.lineWidth = 2.9;
+  c.stroke();
+  c.fillStyle = '#050507';
+  c.fill();
+  c.restore();
   text('Ctrl + Space', 10, 166, 9, mono);
   text('your mouse wins', 10, 180, 10.5, pen, red);
 });

@@ -49,7 +49,7 @@ const STAGES = [
   {
     label: 'Overlay',
     sub: 'notes, marks and its own pointer',
-    body: 'The overlay sits on top of everything. The status capsule shows what SkyFall is doing (blue working, cyan looking, amber needs you), notes appear beside what it is talking about, and it circles things as it speaks. Its own blue pointer shows where it is about to act.',
+    body: 'The overlay sits on top of everything. The status capsule shows what SkyFall is doing (blue working, cyan looking, amber needs you), notes appear beside what it is talking about, and it circles things as it speaks. Its own pointer, a dark rounded arrowhead with a white edge, glides to whatever it is about to act on, and a ripple marks each click.',
     see: 'Approve the send, then move your mouse over the screen. Your input always wins: SkyFall stops at once. Pressing Esc twice stops everything.',
   },
   {
@@ -150,7 +150,7 @@ const PLAN = [
                       ))}
                       <path class="sf-ring" pathLength="1" d="M758 742c0-38-58-64-128-64s-128 26-128 64 58 64 128 64 128-30 128-64c0-14-8-26-22-36" />
                       <g class="sf-note"><rect x="780" y="688" width="430" height="108" rx="14" /><text x="804" y="732" class="b">Send the booking?</text><text x="804" y="770">Sending waits for your OK.</text></g>
-                      <g class="sf-pointer"><path d="M0 0v52l14-13 10 22 8-4-10-21 17-1z" /></g>
+                      <defs><filter id="sf-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1" /></filter></defs><circle class="sf-ripple" cx="650" cy="742" r="46" /><g class="sf-pointer"><path class="sh" d="M1.6 1.6L18 6.5L10 10L6.5 18Z" filter="url(#sf-soft)" /><path class="key" d="M1.6 1.6L18 6.5L10 10L6.5 18Z" /><path class="ink" d="M1.6 1.6L18 6.5L10 10L6.5 18Z" /></g>
                     </svg>
                   )}
                 </div>
@@ -289,22 +289,37 @@ const PLAN = [
   .sf-note rect { fill: var(--sf-bone); stroke: var(--sf-amber); stroke-width: 5; }
   .sf-note text { fill: var(--sf-ink); font: 24px 'Segoe UI', system-ui, sans-serif; }
   .sf-note text.b { font-weight: 600; font-size: 27px; }
-  .sf-pointer path { fill: var(--sf-blue); stroke: var(--sf-bone); stroke-width: 3; }
-  .sf-pointer { transform: translate(672px, 752px) scale(1.15); }
+  /* SkyFall's own pointer, as its overlay draws it: near-black rounded arrowhead, 1.3 DIP white keyline,
+     a short soft shadow 1.8 DIP below. Drawn in DIPs and scaled up to read on the plate. */
+  .sf-pointer path { stroke-linejoin: round; }
+  .sf-pointer .sh { fill: #000; stroke: #000; stroke-width: 2.9; opacity: .31; transform: translateY(1.8px); }
+  .sf-pointer .key { fill: #fff; stroke: #fff; stroke-width: 5.5; }
+  .sf-pointer .ink { fill: #050507; stroke: #050507; stroke-width: 2.9; }
+  .sf-pointer { transform: translate(650px, 742px) scale(2.6); transition: opacity 140ms; }
+  .sf-ripple { fill: none; stroke: var(--sf-blue); stroke-width: 6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .sf-journey[data-approved] .sf-c.on .sf-ripple { animation: sf-ripple .6s ease-out 2; }
+  @keyframes sf-ripple { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(1.4); } }
   .sf-c.on .sf-typed { clip-path: inset(0 100% 0 0); animation: sf-type .9s steps(var(--n)) both; animation-delay: calc(var(--i) * 600ms + 300ms); }
   .sf-c.on .sf-ring { animation: sf-draw .9s steps(8) 2.8s both; }
   .sf-c.on .sf-note { animation: sf-pop .4s steps(2) 3.4s both; }
-  .sf-c.on .sf-pointer { animation: sf-walk 4.2s steps(26) both; }
+  .sf-c.on .sf-pointer { animation: sf-walk 3s linear both; }
   @keyframes sf-type { to { clip-path: inset(0 0 0 0); } }
   @keyframes sf-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes sf-walk {
-    0% { transform: translate(1180px, 120px) scale(1.15); }
-    14% { transform: translate(1030px, 330px) scale(1.15); } 28% { transform: translate(900px, 430px) scale(1.15); }
-    42% { transform: translate(640px, 530px) scale(1.15); } 56% { transform: translate(880px, 630px) scale(1.15); }
-    100% { transform: translate(672px, 752px) scale(1.15); }
+    0% { transform: translate(1114px, 432px) scale(2.6); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+    5.5% { transform: translate(1010px, 328px) scale(2.6); }
+    25.0% { transform: translate(1010px, 328px) scale(2.6); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+    30.5% { transform: translate(1010px, 428px) scale(2.6); }
+    45.0% { transform: translate(1010px, 428px) scale(2.6); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+    50.5% { transform: translate(1010px, 528px) scale(2.6); }
+    65.0% { transform: translate(1010px, 528px) scale(2.6); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+    70.5% { transform: translate(1010px, 628px) scale(2.6); }
+    85.0% { transform: translate(1010px, 628px) scale(2.6); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+    90.5% { transform: translate(650px, 742px) scale(2.6); }
+    100% { transform: translate(650px, 742px) scale(2.6); }
   }
   .sf-journey[data-stopped] .sf-c * { animation-play-state: paused !important; }
-  .sf-journey[data-stopped] .sf-pointer path { fill: #8a8794; }
+  .sf-journey[data-stopped] .sf-pointer { opacity: .3; }
   .sf-journey[data-approved] .sf-note { display: none; }
   .sf-journey[data-approved] .sf-ring { stroke: var(--sf-blue); }
 
